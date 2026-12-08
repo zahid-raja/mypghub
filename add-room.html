@@ -94,86 +94,37 @@
       <div class="matrix-box">
         <label class="matrix-label">🎭 Select Available Categories</label>
         <div class="toggle-buttons-row">
-          <label class="toggle-card"><input type="checkbox" id="chkFlat"> <span>🏢 Flat System</span></label>
-          <label class="toggle-card"><input type="checkbox" id="chkRoom"> <span>🛏️ Room System</span></label>
+          <label class="toggle-card" id="cardFlat"><input type="radio" name="propertyCategorySystem" id="chkFlat" value="flat"> <span>🏢 Flat System</span></label>
+          <label class="toggle-card" id="cardRoom"><input type="radio" name="propertyCategorySystem" id="chkRoom" value="room"> <span>🛏️ Room System</span></label>
         </div>
 
         <div class="two-column-grid">
           <!-- Flats Selection -->
           <div id="flatPanel" class="sub-panel">
-            <p class="panel-heading">Flats Selection:</p>
-            <div class="sub-cat-item">
-              <label class="sub-cat-label"><input type="checkbox" id="chk1BHK"> 1 BHK Flat</label>
-              <div id="fields1BHK" class="inventory-fields">
-                <div class="compact-row"><input type="number" id="tot1BHK" placeholder="Total" class="num-box"><input type="number" id="vac1BHK" placeholder="Vacant" class="num-box"><input type="number" id="rent1BHK" placeholder="Rent (₹/Mo)" class="rent-box"></div>
-                <!-- Fixed: Upgraded to support multiple image selections + Dynamic Preview Container -->
-                <div class="file-row mt-1">
-                  <span class="upload-label">📸 Upload 1 BHK Inside Photos (Select Multiple):</span>
-                  <input type="file" id="img1BHK" accept="image/*" multiple onchange="window.previewImages(this, 'gallery1BHK')">
-                  <div class="preview-gallery" id="gallery1BHK"></div>
-                </div>
-              </div>
+            <div class="panel-header-bar">
+              <span class="panel-heading-title">🏢 Flat Categories Configuration</span>
+              <button type="button" class="add-custom-cat-btn" id="btnAddCustomFlat" onclick="window.promptAddCustomCategory('flat')">➕ Add Custom Category</button>
             </div>
-            <div class="sub-cat-item">
-              <label class="sub-cat-label"><input type="checkbox" id="chk2BHK"> 2 BHK Flat</label>
-              <div id="fields2BHK" class="inventory-fields">
-                <div class="compact-row"><input type="number" id="tot2BHK" placeholder="Total" class="num-box"><input type="number" id="vac2BHK" placeholder="Vacant" class="num-box"><input type="number" id="rent2BHK" placeholder="Rent (₹/Mo)" class="rent-box"></div>
-                <div class="file-row mt-1">
-                  <span class="upload-label">📸 Upload 2 BHK Inside Photos (Select Multiple):</span>
-                  <input type="file" id="img2BHK" accept="image/*" multiple onchange="window.previewImages(this, 'gallery2BHK')">
-                  <div class="preview-gallery" id="gallery2BHK"></div>
-                </div>
-              </div>
-            </div>
-            <div class="sub-cat-item">
-              <label class="sub-cat-label"><input type="checkbox" id="chk3BHK"> 3 BHK Flat</label>
-              <div id="fields3BHK" class="inventory-fields">
-                <div class="compact-row"><input type="number" id="tot3BHK" placeholder="Total" class="num-box"><input type="number" id="vac3BHK" placeholder="Vacant" class="num-box"><input type="number" id="rent3BHK" placeholder="Rent (₹/Mo)" class="rent-box"></div>
-                <div class="file-row mt-1">
-                  <span class="upload-label">📸 Upload 3 BHK Inside Photos (Select Multiple):</span>
-                  <input type="file" id="img3BHK" accept="image/*" multiple onchange="window.previewImages(this, 'gallery3BHK')">
-                  <div class="preview-gallery" id="gallery3BHK"></div>
-                </div>
-              </div>
-            </div>
+            
+            <!-- Category Navigation Switcher Bar -->
+            <div class="category-nav-bar" id="flatNavTabs"></div>
+
+            <!-- Single Active Tab Configuration Spot -->
+            <div id="flatConfigContainer" class="shared-config-container"></div>
           </div>
 
           <!-- Rooms Selection -->
           <div id="roomPanel" class="sub-panel">
-            <p class="panel-heading">Rooms Selection:</p>
-            <div class="sub-cat-item">
-              <label class="sub-cat-label"><input type="checkbox" id="chkSingle"> Single Room</label>
-              <div id="fieldsSingle" class="inventory-fields">
-                <div class="compact-row"><input type="number" id="totSingle" placeholder="Total" class="num-box"><input type="number" id="vacSingle" placeholder="Vacant" class="num-box"><input type="number" id="rentSingle" placeholder="Rent (₹/Mo)" class="rent-box"></div>
-                <div class="file-row mt-1">
-                  <span class="upload-label">📸 Upload Single Room Photos (Select Multiple):</span>
-                  <input type="file" id="imgSingle" accept="image/*" multiple onchange="window.previewImages(this, 'gallerySingle')">
-                  <div class="preview-gallery" id="gallerySingle"></div>
-                </div>
-              </div>
+            <div class="panel-header-bar">
+              <span class="panel-heading-title">🛏️ Room Categories Configuration</span>
+              <button type="button" class="add-custom-cat-btn" id="btnAddCustomRoom" onclick="window.promptAddCustomCategory('room')">➕ Add Custom Category</button>
             </div>
-            <div class="sub-cat-item">
-              <label class="sub-cat-label"><input type="checkbox" id="chkDouble"> Double / Sharing</label>
-              <div id="fieldsDouble" class="inventory-fields">
-                <div class="compact-row"><input type="number" id="totDouble" placeholder="Total" class="num-box"><input type="number" id="vacDouble" placeholder="Vacant" class="num-box"><input type="number" id="rentDouble" placeholder="Rent (₹/Mo)" class="rent-box"></div>
-                <div class="file-row mt-1">
-                  <span class="upload-label">📸 Upload Double Room Photos (Select Multiple):</span>
-                  <input type="file" id="imgDouble" accept="image/*" multiple onchange="window.previewImages(this, 'galleryDouble')">
-                  <div class="preview-gallery" id="galleryDouble"></div>
-                </div>
-              </div>
-            </div>
-            <div class="sub-cat-item">
-              <label class="sub-cat-label"><input type="checkbox" id="chktriple"> Triple / Sharing</label>
-              <div id="fieldsTriple" class="inventory-fields">
-                <div class="compact-row"><input type="number" id="totTriple" placeholder="Total" class="num-box"><input type="number" id="vacTriple" placeholder="Vacant" class="num-box"><input type="number" id="rentTriple" placeholder="Rent (₹/Mo)" class="rent-box"></div>
-                <div class="file-row mt-1">
-                  <span class="upload-label">📸 Upload Triple Room Photos (Select Multiple):</span>
-                  <input type="file" id="imgTriple" accept="image/*" multiple onchange="window.previewImages(this, 'galleryTriple')">
-                  <div class="preview-gallery" id="galleryTriple"></div>
-                </div>
-              </div>
-            </div>
+            
+            <!-- Category Navigation Switcher Bar -->
+            <div class="category-nav-bar" id="roomNavTabs"></div>
+
+            <!-- Single Active Tab Configuration Spot -->
+            <div id="roomConfigContainer" class="shared-config-container"></div>
           </div>
         </div>
       </div>
@@ -278,17 +229,28 @@
       <div class="pincode-grid">
         <div class="pin-box">
           <label>Pincode <span class="req">*</span></label>
-          <input type="text" id="pincode" maxlength="6" placeholder="Pincode">
+          <div class="pin-detect-wrapper">
+            <input type="text" id="pincode" maxlength="6" placeholder="Pincode">
+            <button type="button" id="detectLocationBtn" class="btn-detect-loc" title="Detect Live Location via GPS">
+              <span class="btn-detect-icon">📍</span>
+              <span class="btn-detect-text">Detect Live Location</span>
+            </button>
+          </div>
         </div>
         <div class="city-box">
           <label>City & State Info <span class="req">*</span></label>
-          <input type="text" id="cityState" placeholder="Auto-fills from pincode" readonly>
+          <input type="text" id="cityState" placeholder="Auto-fills from GPS / pincode" readonly>
         </div>
       </div>
       <div class="input-group">
-        <label>Exact Address <span class="req">*</span></label>
-        <textarea id="exactAddress" rows="2" placeholder="House No., Street Name, Sector, Landmark..."></textarea>
+        <label>Area / Locality / Suburb <span class="req">*</span></label>
+        <input type="text" id="areaLocality" placeholder="Auto-fills from GPS or enter area (e.g. Kankarbagh, Boring Road, Gomti Nagar)">
       </div>
+      <div class="input-group">
+        <label>House No. / Gali No. / Landmark <span class="req">*</span></label>
+        <textarea id="manualLandmark" rows="2" placeholder="e.g. Flat 302, Gali No. 4, Opposite Shiv Mandir / Near Metro Pillar 52"></textarea>
+      </div>
+      <input type="hidden" id="exactAddress">
       <div class="search-engine-box">
         <label class="se-label">🎓 Nearby Landmark / College Name <span class="req">*</span></label>
         <p class="se-note">Note: Students will search and discover your property using this mapping tag.</p>
@@ -304,71 +266,77 @@
   </div>
 
   <script>
-  // Har category ke liye alag se images array store karne ke liye global object
-  window.propertyImagesStorage = {
-    img1BHK: [],
-    img2BHK: [],
-    img3BHK: [],
-    imgSingle: [],
-    imgDouble: [],
-    imgTriple: []
-  };
+  // Dynamic cumulative storage for any standard or custom category images
+  window.propertyImagesStorage = window.propertyImagesStorage || {};
 
   // Dynamic Multi-Photo Selector and Cumulative Accumulator
-  window.previewImages = function(input, galleryId) {
+  window.previewImages = async function(input, galleryId) {
     const gallery = document.getElementById(galleryId);
-    const inputId = input.id; // Jaise 'img1BHK', 'imgSingle' etc.
+    const inputId = input.id;
+    if (!window.propertyImagesStorage[inputId]) window.propertyImagesStorage[inputId] = [];
     
     if (input.files && input.files.length > 0) {
-      // Naye selected files ko humare global storage array mein push karenge (overwrite nahi hoga)
-      Array.from(input.files).forEach(file => {
-        // Duplicate check ke liye (same size aur name)
-        const isDuplicate = window.propertyImagesStorage[inputId].some(f => f.name === file.name && f.size === file.size);
-        if(!isDuplicate) {
-          window.propertyImagesStorage[inputId].push(file);
+      for (const file of Array.from(input.files)) {
+        let compressedDataUrl = null;
+        if (window.compressPhotoBlob) {
+          try {
+            compressedDataUrl = await window.compressPhotoBlob(file);
+          } catch (e) {
+            console.error(e);
+          }
         }
-      });
+        const itemToSave = compressedDataUrl ? { dataUrl: compressedDataUrl, name: file.name, size: file.size } : file;
+        const isDuplicate = window.propertyImagesStorage[inputId].some(f => (f.name === file.name && f.size === file.size));
+        if (!isDuplicate) {
+          window.propertyImagesStorage[inputId].push(itemToSave);
+        }
+      }
     }
 
-    // UI Gallery ko refresh karein
     renderGalleryUI(inputId, galleryId);
-    
-    // Sabse zaroori: input field ko clear kar dein taaki user agar SAME photo fir se select kare ya baar-baar click kare toh handler trigger ho sake
     input.value = "";
   };
 
-  // Gallery UI ko clear karke naye array ke mutabik render karne ka function
+  // Gallery UI render function
   function renderGalleryUI(inputId, galleryId) {
     const gallery = document.getElementById(galleryId);
-    gallery.innerHTML = ""; // Purani visual list clear karein
+    if (!gallery) return;
+    gallery.innerHTML = "";
 
-    window.propertyImagesStorage[inputId].forEach((file, index) => {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        // Container element for thumb and delete button
-        const container = document.createElement("div");
-        container.style.position = "relative";
-        container.style.display = "inline-block";
-        
-        const img = document.createElement("img");
-        img.src = e.target.result;
-        img.className = "preview-thumb";
-        
-        // Chota sa remove button taaki galat photo select hone par user delete kar sake
-        const removeBtn = document.createElement("span");
-        removeBtn.innerText = "×";
-        removeBtn.style.cssText = "position:absolute; top:-4px; right:-4px; background:#e53935; color:white; border-radius:50%; width:16px; height:16px; font-size:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:bold;";
-        
-        removeBtn.onclick = function() {
-          window.propertyImagesStorage[inputId].splice(index, 1); // Array se delete karein
-          renderGalleryUI(inputId, galleryId); // UI refresh karein
-        };
+    window.propertyImagesStorage[inputId].forEach((item, index) => {
+      const dataUrl = (typeof item === 'string') ? item : (item.dataUrl || null);
+      const container = document.createElement("div");
+      container.style.position = "relative";
+      container.style.display = "inline-block";
+      container.style.margin = "4px";
 
+      const img = document.createElement("img");
+      img.className = "preview-thumb";
+
+      const removeBtn = document.createElement("span");
+      removeBtn.innerText = "×";
+      removeBtn.style.cssText = "position:absolute; top:-4px; right:-4px; background:#e53935; color:white; border-radius:50%; width:16px; height:16px; font-size:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:bold;";
+      
+      removeBtn.onclick = function() {
+        window.propertyImagesStorage[inputId].splice(index, 1);
+        renderGalleryUI(inputId, galleryId);
+      };
+
+      if (dataUrl) {
+        img.src = dataUrl;
         container.appendChild(img);
         container.appendChild(removeBtn);
         gallery.appendChild(container);
+      } else {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          img.src = e.target.result;
+          container.appendChild(img);
+          container.appendChild(removeBtn);
+          gallery.appendChild(container);
+        };
+        reader.readAsDataURL(item);
       }
-      reader.readAsDataURL(file);
     });
   }
 </script>
