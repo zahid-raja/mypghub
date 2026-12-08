@@ -963,7 +963,32 @@ document.addEventListener("click", function(e) {
 // ==========================================
 // 🔀 4. UNIFIED GLOBAL FILTER ENGINE
 // ==========================================
+window.hasActivePropertyFilter = function() {
+  return Boolean(
+    window.activeSelectedCategory ||
+    window.activeSearchQuery ||
+    (window.activeSearchTags && window.activeSearchTags.length > 0) ||
+    window.isShowingFavoritesOnly ||
+    window.activeManualLocation ||
+    window.isNearMeActive
+  );
+};
+
+window.refreshActiveFilterResults = function() {
+  if (window.hasActivePropertyFilter()) {
+    executeGlobalFilter();
+  }
+};
+
 function executeGlobalFilter() {
+  if (
+    window.hasActivePropertyFilter() &&
+    typeof window.hasMoreFirestoreProperties === "function" &&
+    window.hasMoreFirestoreProperties() &&
+    typeof window.ensureAllPropertiesLoadedForFilter === "function"
+  ) {
+    window.ensureAllPropertiesLoadedForFilter();
+  }
   let filteredRooms = Object.values(window.allFetchedRooms);
 
   if (window.activeSelectedCategory) {
@@ -1274,13 +1299,395 @@ function computeBuildingVacancy(building, buildingBookings = []) {
 }
 
 // ==========================================
-// 📺 6. HOME PAGE GRID RENDERER
+// 📺 6. HOME PAGE GRID RENDERER (Dynamic Responsive Batching + Infinite Scroll)
 // ==========================================
+window.getDynamicBatchLimit = function() {
+  const screenHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+  const screenWidth = window.innerWidth || document.documentElement.clientWidth || 1024;
+
+  // Smaller screens (Mobile): fixed initial limit of 4
+  if (screenWidth <= 768 || screenHeight < 650) {
+    return 4;
+  }
+
+  // Larger screens (Tablets, Desktop): scale dynamically with window.innerHeight (e.g., 6 to 8+)
+  return Math.min(12, Math.max(6, Math.round(screenHeight / 135)));
+};
+
+const roomPaginationState = {
+  queue: [],
+  cursor: 0,
+  observer: null,
+  isAppending: false,
+  autoFillRafId: null
+};
+
+function getRoomSentinelEl() {
+  return document.getElementById("roomListSentinel");
+}
+
+function disconnectRoomSentinelObserver() {
+  if (roomPaginationState.observer) {
+    roomPaginationState.observer.disconnect();
+    roomPaginationState.observer = null;
+  }
+  if (roomPaginationState.autoFillRafId !== null) {
+    cancelAnimationFrame(roomPaginationState.autoFillRafId);
+    roomPaginationState.autoFillRafId = null;
+  }
+}
+
+function updateRoomSentinelUI(isLoading, hasMore) {
+  const sentinel = getRoomSentinelEl();
+  if (!sentinel) return;
+
+  if (isLoading) {
+    sentinel.style.display = "flex";
+    sentinel.innerHTML = `
+      <div class="sentinel-loader">
+        <span class="sentinel-spinner"></span>
+        <span>Loading properties...</span>
+      </div>
+    `;
+  } else if (hasMore) {
+    sentinel.style.display = "flex";
+    sentinel.innerHTML = "";
+  } else {
+    sentinel.style.display = "none";
+    sentinel.innerHTML = "";
+  }
+}
+
+function hasMoreRoomsToLoad() {
+  if (roomPaginationState.cursor < roomPaginationState.queue.length) {
+    return true;
+  }
+  if (!window.hasActivePropertyFilter() && typeof window.hasMoreFirestoreProperties === "function") {
+    return window.hasMoreFirestoreProperties();
+  }
+  return false;
+}
+
+function buildRoomCardElement(item) {
+  let price = item.roomPrice || "N/A";
+  if (!item.roomPrice && item.inventory) {
+    price = item.inventory.rooms?.single?.rent || item.inventory.rooms?.double?.rent || item.inventory.rooms?.triple?.rent || item.inventory.flats?.bhk1?.rent || item.inventory.flats?.bhk2?.rent || item.inventory.flats?.bhk3?.rent || "N/A";
+  }
+
+  const currentFavIcon = window.favoriteRoomIds.has(item.id) ? "❤️" : "💛";
+
+  // 🟢 DYNAMIC VACANCY BREAKDOWN: Compare building configuration against active bookings
+  const itemBookings = (window.allActiveBookings || []).filter(bk => {
+    if (bk.propertyId === item.id || bk.buildingId === item.id) {
+      const st = (bk.status || "Active").toLowerCase();
+      const rStatus = (bk.roomStatus || "").toLowerCase();
+      return st !== "vacated" && st !== "cancelled" && st !== "inactive" && st !== "deleted" && rStatus !== "vacant" && bk.isActive !== false;
+    }
+    return false;
+  });
+
+  const { unitsList, vacantByType } = computeBuildingVacancy(item, itemBookings);
+
+  const vacantItems = Object.keys(vacantByType)
+    .filter(cat => vacantByType[cat] > 0)
+    .map(cat => ({
+      name: formatShortRoomType(cat),
+      count: vacantByType[cat]
+    }));
+
+  // Sort descending by vacancy count (e.g. Single Room (20) | 2 BHK (2))
+  vacantItems.sort((a, b) => b.count - a.count);
+
+  let vacantTagHtml = '';
+  if (vacantItems.length > 0) {
+    const summaryStr = vacantItems.map(it => `${it.name} (${it.count})`).join(' <span class="b-vacant-sep">|</span> ');
+    vacantTagHtml = `
+      <div class="b-vacant-summary-tag">
+        <span class="b-vacant-dot">🟢</span>
+        <span class="b-vacant-tag-text">${summaryStr}</span>
+      </div>
+    `;
+  } else if (unitsList.length > 0) {
+    vacantTagHtml = `
+      <div class="b-vacant-summary-tag is-empty">
+        <span class="b-vacant-dot">⚪</span>
+        <span class="b-vacant-tag-text">Fully Occupied (0 Vacant)</span>
+      </div>
+    `;
+  } else {
+    vacantTagHtml = `
+      <div class="b-vacant-summary-tag is-empty">
+        <span class="b-vacant-dot">⚪</span>
+        <span class="b-vacant-tag-text">No Units Configured</span>
+      </div>
+    `;
+  }
+
+  const locData = getPropertyLocationData(item);
+
+  let nearMeBadgeHtml = '';
+  if (window.activeManualLocation) {
+    const matchBadge = item._matchedLocationField || `In ${locData.area || locData.city || window.activeManualLocation}`;
+    nearMeBadgeHtml = `
+      <div class="near-me-distance-badge" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
+        📍 ${matchBadge}
+      </div>
+    `;
+  } else if (window.isNearMeActive && item._calculatedDistance !== undefined && item._calculatedDistance !== Infinity) {
+    const distStr = item._calculatedDistance < 1 
+      ? `${(item._calculatedDistance * 1000).toFixed(0)} m away`
+      : `${item._calculatedDistance.toFixed(1)} km away`;
+    nearMeBadgeHtml = `
+      <div class="near-me-distance-badge">
+        📍 ${distStr}
+      </div>
+    `;
+  } else if (window.activeSearchQuery) {
+    const normQ = normalizeLocationString(window.activeSearchQuery);
+    if (locData.area && normalizeLocationString(locData.area).includes(normQ)) {
+      nearMeBadgeHtml = `
+        <div class="near-me-distance-badge" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
+          📍 Area: ${locData.area}
+        </div>
+      `;
+    } else if (locData.city && normalizeLocationString(locData.city).includes(normQ)) {
+      nearMeBadgeHtml = `
+        <div class="near-me-distance-badge" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
+          📍 City: ${locData.city}
+        </div>
+      `;
+    } else if (locData.landmark && normalizeLocationString(locData.landmark).includes(normQ)) {
+      nearMeBadgeHtml = `
+        <div class="near-me-distance-badge" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
+          📍 Near: ${locData.landmark}
+        </div>
+      `;
+    }
+  }
+
+  const card = document.createElement("div");
+  card.className = "card card-batch-enter";
+  card.style.cssText = "cursor: pointer; position: relative;";
+  card.addEventListener("click", () => window.handleRoomClick(item.id));
+
+  card.innerHTML = `
+    <button class="card-fav-btn fav-btn-${item.id}" 
+            style="position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+      ${currentFavIcon}
+    </button>
+    <img src="${item.mainPhotoUrl || "https://via.placeholder.com/400x300?text=Property+Photo"}" alt="${item.houseName || 'Property'}" loading="lazy" decoding="async">
+    <div class="card-content">
+      <div class="price">₹${price}/month</div>
+      <div class="pg-type">${item.pgType || "Standard"} PG • ${item.houseName || "Hub"}</div>
+      <div class="card-location" title="${locData.displayLocation}${locData.landmark ? ' • Landmark: ' + locData.landmark : ''}${locData.address ? ' • ' + locData.address : ''}">📍 ${locData.displayLocation}</div>
+      ${vacantTagHtml}
+      ${nearMeBadgeHtml}
+    </div>
+  `;
+
+  const favBtn = card.querySelector(".card-fav-btn");
+  if (favBtn) {
+    favBtn.addEventListener("click", (event) => {
+      window.toggleFavIcon(favBtn, item.id, event);
+    });
+  }
+
+  return card;
+}
+
+function buildRoomSkeletonCard() {
+  const card = document.createElement("div");
+  card.className = "card skeleton-card";
+  card.setAttribute("aria-hidden", "true");
+  card.innerHTML = `
+    <div class="skeleton-img-box skeleton-shimmer"></div>
+    <div class="skeleton-content">
+      <div class="skeleton-line skeleton-price-bar skeleton-shimmer"></div>
+      <div class="skeleton-line skeleton-title-line-1 skeleton-shimmer"></div>
+      <div class="skeleton-line skeleton-title-line-2 skeleton-shimmer"></div>
+    </div>
+  `;
+  return card;
+}
+
+window.removeRoomSkeletons = function() {
+  const gridEl = document.getElementById("roomList");
+  if (!gridEl) return;
+  const skeletons = gridEl.querySelectorAll(".skeleton-card");
+  skeletons.forEach((node) => node.remove());
+};
+
+window.showRoomSkeletons = function(count, options = {}) {
+  const gridEl = document.getElementById("roomList");
+  if (!gridEl) return;
+  const { replaceExisting = false } = options;
+
+  window.removeRoomSkeletons();
+  if (replaceExisting) {
+    gridEl.replaceChildren();
+  }
+
+  const targetCount = Math.min(8, Math.max(4, Number(count) || window.getDynamicBatchLimit()));
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < targetCount; i++) {
+    fragment.appendChild(buildRoomSkeletonCard());
+  }
+  gridEl.appendChild(fragment);
+};
+
+function appendRoomCardsFragment(gridEl, items) {
+  if (!gridEl || !items || items.length === 0) return;
+  const fragment = document.createDocumentFragment();
+  items.forEach((item) => {
+    window.allFetchedRooms[item.id] = item;
+    fragment.appendChild(buildRoomCardElement(item));
+  });
+  gridEl.appendChild(fragment);
+}
+
+async function loadNextRoomBatch() {
+  if (roomPaginationState.isAppending) return;
+  const gridEl = document.getElementById("roomList");
+  if (!gridEl) return;
+
+  const batchLimit = window.getDynamicBatchLimit();
+
+  if (roomPaginationState.cursor < roomPaginationState.queue.length) {
+    roomPaginationState.isAppending = true;
+    try {
+      const nextSlice = roomPaginationState.queue.slice(
+        roomPaginationState.cursor,
+        roomPaginationState.cursor + batchLimit
+      );
+      roomPaginationState.cursor += nextSlice.length;
+      appendRoomCardsFragment(gridEl, nextSlice);
+      window.updateFavBadgeCount();
+    } finally {
+      roomPaginationState.isAppending = false;
+    }
+
+    const more = hasMoreRoomsToLoad();
+    updateRoomSentinelUI(false, more);
+    if (more) {
+      attachRoomSentinelObserver();
+      scheduleViewportAutoFillCheck();
+    } else {
+      disconnectRoomSentinelObserver();
+    }
+    return;
+  }
+
+  if (
+    !window.hasActivePropertyFilter() &&
+    typeof window.loadMorePropertiesBatch === "function" &&
+    typeof window.hasMoreFirestoreProperties === "function" &&
+    window.hasMoreFirestoreProperties()
+  ) {
+    roomPaginationState.isAppending = true;
+    updateRoomSentinelUI(false, true);
+    window.showRoomSkeletons(Math.min(8, Math.max(4, batchLimit)), { replaceExisting: false });
+    try {
+      await window.loadMorePropertiesBatch(batchLimit);
+    } finally {
+      window.removeRoomSkeletons();
+      roomPaginationState.isAppending = false;
+    }
+  } else {
+    disconnectRoomSentinelObserver();
+    updateRoomSentinelUI(false, false);
+  }
+}
+
+function scheduleViewportAutoFillCheck() {
+  if (roomPaginationState.autoFillRafId !== null) {
+    cancelAnimationFrame(roomPaginationState.autoFillRafId);
+  }
+  roomPaginationState.autoFillRafId = requestAnimationFrame(() => {
+    roomPaginationState.autoFillRafId = null;
+    const homePage = document.getElementById("homePage");
+    if (homePage && homePage.style.display === "none") return;
+    if (roomPaginationState.isAppending || !hasMoreRoomsToLoad()) return;
+
+    const screenHeight = window.innerHeight || document.documentElement.clientHeight;
+    const contentHeight = document.documentElement.scrollHeight;
+    const sentinel = getRoomSentinelEl();
+    const sentinelTop = sentinel ? sentinel.getBoundingClientRect().top : Infinity;
+
+    if (contentHeight <= screenHeight || sentinelTop <= screenHeight + 40) {
+      loadNextRoomBatch();
+    }
+  });
+}
+
+function attachRoomSentinelObserver() {
+  disconnectRoomSentinelObserver();
+  const sentinel = getRoomSentinelEl();
+  if (!sentinel || !hasMoreRoomsToLoad()) return;
+  if (typeof IntersectionObserver !== "function") return;
+
+  roomPaginationState.observer = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (!entry || !entry.isIntersecting) return;
+      const homePage = document.getElementById("homePage");
+      if (homePage && homePage.style.display === "none") return;
+      loadNextRoomBatch();
+    },
+    { root: null, rootMargin: "200px 0px", threshold: 0.01 }
+  );
+
+  roomPaginationState.observer.observe(sentinel);
+}
+
+window.appendRoomsBatchOnDOM = (items, options = {}) => {
+  const gridEl = document.getElementById("roomList");
+  if (!gridEl) return;
+
+  window.removeRoomSkeletons();
+  const { isInitial = false, hasMore = false } = options;
+
+  if (window.hasActivePropertyFilter() && !isInitial) {
+    return;
+  }
+
+  if (isInitial) {
+    disconnectRoomSentinelObserver();
+    gridEl.replaceChildren();
+    roomPaginationState.queue = [];
+    roomPaginationState.cursor = 0;
+
+    if ((!items || items.length === 0) && !hasMore) {
+      window.renderRoomsOnDOM([]);
+      return;
+    }
+  }
+
+  if (items && items.length > 0) {
+    appendRoomCardsFragment(gridEl, items);
+    window.updateFavBadgeCount();
+  }
+
+  const more = hasMore || hasMoreRoomsToLoad();
+  updateRoomSentinelUI(false, more);
+
+  if (more) {
+    attachRoomSentinelObserver();
+    scheduleViewportAutoFillCheck();
+  } else {
+    disconnectRoomSentinelObserver();
+  }
+};
+
 window.renderRoomsOnDOM = (e => {
   let t = document.getElementById("roomList");
-  if (!t) return; 
-  t.innerHTML = "";
-  
+  if (!t) return;
+
+  disconnectRoomSentinelObserver();
+  window.removeRoomSkeletons();
+  t.replaceChildren();
+  roomPaginationState.queue = Array.isArray(e) ? e : [];
+  roomPaginationState.cursor = 0;
+
   if (!e || e.length === 0) {
     if (window.isShowingFavoritesOnly) {
       t.innerHTML = `
@@ -1310,129 +1717,31 @@ window.renderRoomsOnDOM = (e => {
         </div>
       `;
     }
+    updateRoomSentinelUI(false, false);
     return;
   }
 
-  let htmlContent = "";
-  e.forEach((item => {
-    window.allFetchedRooms[item.id] = item;
-    
-    let price = item.roomPrice || "N/A";
-    if (!item.roomPrice && item.inventory) {
-      price = item.inventory.rooms?.single?.rent || item.inventory.rooms?.double?.rent || item.inventory.rooms?.triple?.rent || item.inventory.flats?.bhk1?.rent || item.inventory.flats?.bhk2?.rent || item.inventory.flats?.bhk3?.rent || "N/A";
-    }
+  const initialLimit = window.getDynamicBatchLimit();
+  const initialSlice = roomPaginationState.queue.slice(0, initialLimit);
+  roomPaginationState.cursor = initialSlice.length;
 
-    const currentFavIcon = window.favoriteRoomIds.has(item.id) ? "❤️" : "💛";
-
-    // 🟢 DYNAMIC VACANCY BREAKDOWN: Compare building configuration against active bookings
-    const itemBookings = (window.allActiveBookings || []).filter(bk => {
-      if (bk.propertyId === item.id || bk.buildingId === item.id) {
-        const st = (bk.status || "Active").toLowerCase();
-        const rStatus = (bk.roomStatus || "").toLowerCase();
-        return st !== "vacated" && st !== "cancelled" && st !== "inactive" && st !== "deleted" && rStatus !== "vacant" && bk.isActive !== false;
-      }
-      return false;
-    });
-
-    const { unitsList, vacantByType } = computeBuildingVacancy(item, itemBookings);
-
-    const vacantItems = Object.keys(vacantByType)
-      .filter(cat => vacantByType[cat] > 0)
-      .map(cat => ({
-        name: formatShortRoomType(cat),
-        count: vacantByType[cat]
-      }));
-
-    // Sort descending by vacancy count (e.g. Single Room (20) | 2 BHK (2))
-    vacantItems.sort((a, b) => b.count - a.count);
-
-    let vacantTagHtml = '';
-    if (vacantItems.length > 0) {
-      const summaryStr = vacantItems.map(it => `${it.name} (${it.count})`).join(' <span class="b-vacant-sep">|</span> ');
-      vacantTagHtml = `
-        <div class="b-vacant-summary-tag">
-          <span class="b-vacant-dot">🟢</span>
-          <span class="b-vacant-tag-text">${summaryStr}</span>
-        </div>
-      `;
-    } else if (unitsList.length > 0) {
-      vacantTagHtml = `
-        <div class="b-vacant-summary-tag is-empty">
-          <span class="b-vacant-dot">⚪</span>
-          <span class="b-vacant-tag-text">Fully Occupied (0 Vacant)</span>
-        </div>
-      `;
-    } else {
-      vacantTagHtml = `
-        <div class="b-vacant-summary-tag is-empty">
-          <span class="b-vacant-dot">⚪</span>
-          <span class="b-vacant-tag-text">No Units Configured</span>
-        </div>
-      `;
-    }
-
-    const locData = getPropertyLocationData(item);
-
-    let nearMeBadgeHtml = '';
-    if (window.activeManualLocation) {
-      const matchBadge = item._matchedLocationField || `In ${locData.area || locData.city || window.activeManualLocation}`;
-      nearMeBadgeHtml = `
-        <div class="near-me-distance-badge" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
-          📍 ${matchBadge}
-        </div>
-      `;
-    } else if (window.isNearMeActive && item._calculatedDistance !== undefined && item._calculatedDistance !== Infinity) {
-      const distStr = item._calculatedDistance < 1 
-        ? `${(item._calculatedDistance * 1000).toFixed(0)} m away`
-        : `${item._calculatedDistance.toFixed(1)} km away`;
-      nearMeBadgeHtml = `
-        <div class="near-me-distance-badge">
-          📍 ${distStr}
-        </div>
-      `;
-    } else if (window.activeSearchQuery) {
-      const normQ = normalizeLocationString(window.activeSearchQuery);
-      if (locData.area && normalizeLocationString(locData.area).includes(normQ)) {
-        nearMeBadgeHtml = `
-          <div class="near-me-distance-badge" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
-            📍 Area: ${locData.area}
-          </div>
-        `;
-      } else if (locData.city && normalizeLocationString(locData.city).includes(normQ)) {
-        nearMeBadgeHtml = `
-          <div class="near-me-distance-badge" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
-            📍 City: ${locData.city}
-          </div>
-        `;
-      } else if (locData.landmark && normalizeLocationString(locData.landmark).includes(normQ)) {
-        nearMeBadgeHtml = `
-          <div class="near-me-distance-badge" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
-            📍 Near: ${locData.landmark}
-          </div>
-        `;
-      }
-    }
-
-    htmlContent += `
-    <div class="card" onclick="window.handleRoomClick('${item.id}')" style="cursor: pointer; position: relative;">
-      <button class="card-fav-btn fav-btn-${item.id}" 
-              onclick="window.toggleFavIcon(this, '${item.id}', event)" 
-              style="position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-        ${currentFavIcon}
-      </button>
-      <img src="${item.mainPhotoUrl || "https://via.placeholder.com/400x300?text=Property+Photo"}" alt="${item.houseName || 'Property'}">
-      <div class="card-content">
-        <div class="price">₹${price}/month</div>
-        <div class="pg-type">${item.pgType || "Standard"} PG • ${item.houseName || "Hub"}</div>
-        <div class="card-location" title="${locData.displayLocation}${locData.landmark ? ' • Landmark: ' + locData.landmark : ''}${locData.address ? ' • ' + locData.address : ''}">📍 ${locData.displayLocation}</div>
-        ${vacantTagHtml}
-        ${nearMeBadgeHtml}
-      </div>
-    </div>`;
-  }));
-
-  t.innerHTML = htmlContent;
+  appendRoomCardsFragment(t, initialSlice);
   window.updateFavBadgeCount();
+
+  const more = hasMoreRoomsToLoad();
+  updateRoomSentinelUI(false, more);
+  if (more) {
+    attachRoomSentinelObserver();
+    scheduleViewportAutoFillCheck();
+  }
+});
+
+let roomResizeDebounceTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(roomResizeDebounceTimer);
+  roomResizeDebounceTimer = setTimeout(() => {
+    scheduleViewportAutoFillCheck();
+  }, 150);
 });
 
 // ==========================================
@@ -1754,6 +2063,7 @@ window.goBack = function() {
   const detail = document.getElementById("detailPage");
   if (detail) detail.style.display = "none";
   if (home) home.style.display = "block";
+  scheduleViewportAutoFillCheck();
 };
 
 window.toggleDetails = function() {
