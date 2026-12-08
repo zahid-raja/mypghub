@@ -850,7 +850,7 @@ body {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     padding: 10px;
-    padding-bottom: 90px;
+    padding-bottom: 16px;
   }
 
   .card img {
@@ -1148,30 +1148,221 @@ body {
 
 /* Mobile Row Layout Fix */
 @media (max-width: 640px) {
+  .room-box-row,
   .room-card-item {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 10px 12px !important;
+    padding: 8px 10px !important;
     gap: 8px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
   }
 
+  .room-box-row .room-number-title,
   .room-card-item .room-title {
     font-size: 13px !important;
+    font-weight: 700 !important;
     white-space: nowrap !important;
+    line-height: 1.2 !important;
   }
 
+  .room-box-row .room-type-tag {
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+    margin-top: 1px !important;
+  }
+
+  .room-box-row .room-status-badge,
   .room-card-item .status-badge {
-    padding: 2px 8px !important;
+    padding: 3px 7px !important;
     font-size: 11px !important;
     white-space: nowrap !important;
+    letter-spacing: 0 !important;
+    gap: 3px !important;
   }
 
-  .room-card-item .btn-action {
-    padding: 6px 10px !important;
-    font-size: 12px !important;
+  .room-box-row .room-details-group {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+  }
+
+  .room-box-row .room-rent-info,
+  .room-card-item .room-rent-info {
+    font-size: 11.5px !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.2 !important;
+  }
+
+  .room-box-row .btn-room-action,
+  .room-card-item .btn-action {
+    padding: 6px 9px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+  }
+
+  .btn-text-full {
+    display: none !important;
+  }
+}
+
+
+/* ♾️ INFINITE SCROLL SENTINEL & SMOOTH BATCH APPEND */
+.infinite-scroll-sentinel {
+  width: 100%;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px 28px;
+  box-sizing: border-box;
+  color: #64748b;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.infinite-scroll-sentinel .sentinel-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  color: #334155;
+}
+
+.infinite-scroll-sentinel .sentinel-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd5e1;
+  border-top-color: #2874f0;
+  border-radius: 50%;
+  animation: pghub-spin 0.7s linear infinite;
+}
+
+@keyframes pghub-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pghub-card-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card.card-batch-enter {
+  animation: pghub-card-fade-in 0.22s ease-out both;
+}
+
+@media (max-width: 768px) {
+  .infinite-scroll-sentinel {
+    padding: 10px 12px 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.card-batch-enter {
+    animation: none;
+  }
+  .infinite-scroll-sentinel .sentinel-spinner {
+    animation: none;
+  }
+}
+
+
+/* 💀 YOUTUBE-STYLE SKELETON LOADING CARDS (SHIMMER EFFECT) */
+.card.skeleton-card {
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+  background: #ffffff;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: pghub-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pghub-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-img-box {
+  width: 100%;
+  height: 180px;
+}
+
+.skeleton-content {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-line {
+  border-radius: 6px;
+}
+
+.skeleton-price-bar {
+  height: 18px;
+  width: 46%;
+}
+
+.skeleton-title-line-1 {
+  height: 13px;
+  width: 88%;
+}
+
+.skeleton-title-line-2 {
+  height: 12px;
+  width: 64%;
+}
+
+@media (max-width: 768px) {
+  .skeleton-img-box {
+    height: 120px;
+  }
+
+  .skeleton-price-bar {
+    height: 15px;
+    width: 52%;
+  }
+
+  .skeleton-title-line-1 {
+    height: 11px;
+  }
+
+  .skeleton-title-line-2 {
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: #e2e8f0;
   }
 }
