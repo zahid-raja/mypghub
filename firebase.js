@@ -14,7 +14,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 // 🔥 FIRESTORE DATABASE MODULE IMPORTS
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 // ==========================================================================
 // ⚙️ 2. FIREBASE CONFIGURATION (🔒 APNI ASLI PRODUCTION KEYS)
@@ -92,52 +92,166 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // ==========================================================================
-// 📥 4. DATABASE FETCH ENGINE (Firestore Se Asli Data Khinchne Wala Function)
+// 📥 4. DATABASE FETCH ENGINE (Dynamic Responsive Batching + Cursor Pagination)
 // ==========================================================================
-async function fetchPropertiesFromDatabase() {
+const propertiesPaginationState = {
+  bookingsLoaded: false,
+  sources: ["pghub_properties", "buildings"],
+  sourceIndex: 0,
+  lastDoc: null,
+  hasMore: true,
+  isFetching: false,
+  isDrainingForFilter: false,
+  loadedIds: new Set()
+};
+
+function computeResponsiveBatchSize() {
+  if (typeof window.getDynamicBatchLimit === "function") {
+    return window.getDynamicBatchLimit();
+  }
+  const screenHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+  const screenWidth = window.innerWidth || document.documentElement.clientWidth || 1024;
+  if (screenWidth <= 768 || screenHeight < 650) {
+    return 4;
+  }
+  return Math.min(12, Math.max(6, Math.round(screenHeight / 135)));
+}
+
+async function ensureManualBookingsLoaded() {
+  if (propertiesPaginationState.bookingsLoaded) return;
+  let allManualBookings = [];
   try {
-    console.log("⏳ Connecting to Firestore...");
-
-    // 1. Fetch live manual bookings for dynamic vacancy calculations
-    let allManualBookings = [];
-    try {
-      const snapBookings = await getDocs(collection(db, "pghub_manual_bookings"));
-      snapBookings.forEach((bDoc) => {
-        allManualBookings.push({ id: bDoc.id, ...bDoc.data() });
-      });
-      console.log("✅ Successfully Fetched Live Bookings for Vacancy Tracking:", allManualBookings.length);
-    } catch (e) {
-      console.warn("⚠️ Could not fetch manual bookings:", e.message);
-    }
-    window.allActiveBookings = allManualBookings;
-
-    // 2. Collection 'pghub_properties' se live documents load karo
-    const querySnapshot = await getDocs(collection(db, "pghub_properties"));
-    const roomsList = [];
-
-    querySnapshot.forEach((doc) => {
-      roomsList.push({ id: doc.id, ...doc.data() });
+    const snapBookings = await getDocs(collection(db, "pghub_manual_bookings"));
+    snapBookings.forEach((bDoc) => {
+      allManualBookings.push({ id: bDoc.id, ...bDoc.data() });
     });
+    console.log("✅ Successfully Fetched Live Bookings for Vacancy Tracking:", allManualBookings.length);
+  } catch (e) {
+    console.warn("⚠️ Could not fetch manual bookings:", e.message);
+  }
+  window.allActiveBookings = allManualBookings;
+  propertiesPaginationState.bookingsLoaded = true;
+}
 
-    // Also load any properties from buildings collection
-    try {
-      const buildingsSnap = await getDocs(collection(db, "buildings"));
-      buildingsSnap.forEach((bDoc) => {
-        if (!roomsList.some(r => r.id === bDoc.id)) {
-          roomsList.push({ id: bDoc.id, ...bDoc.data() });
+async function fetchNextPropertiesBatch(requestedLimit) {
+  if (propertiesPaginationState.isFetching || !propertiesPaginationState.hasMore) {
+    return { items: [], hasMore: propertiesPaginationState.hasMore };
+  }
+
+  propertiesPaginationState.isFetching = true;
+  const batchSize = Math.max(1, Number(requestedLimit) || computeResponsiveBatchSize());
+  const batchItems = [];
+
+  try {
+    await ensureManualBookingsLoaded();
+    if (!window.allFetchedRooms) window.allFetchedRooms = {};
+
+    while (
+      batchItems.length < batchSize &&
+      propertiesPaginationState.sourceIndex < propertiesPaginationState.sources.length
+    ) {
+      const colName = propertiesPaginationState.sources[propertiesPaginationState.sourceIndex];
+      const remainingNeeded = batchSize - batchItems.length;
+
+      let snap;
+      try {
+        const colRef = collection(db, colName);
+        const q = propertiesPaginationState.lastDoc
+          ? query(colRef, startAfter(propertiesPaginationState.lastDoc), limit(remainingNeeded))
+          : query(colRef, limit(remainingNeeded));
+        snap = await getDocs(q);
+      } catch (colError) {
+        if (colName === "buildings") {
+          propertiesPaginationState.sourceIndex++;
+          propertiesPaginationState.lastDoc = null;
+          continue;
+        }
+        throw colError;
+      }
+
+      snap.forEach((docSnap) => {
+        propertiesPaginationState.lastDoc = docSnap;
+        if (!propertiesPaginationState.loadedIds.has(docSnap.id)) {
+          propertiesPaginationState.loadedIds.add(docSnap.id);
+          const item = { id: docSnap.id, ...docSnap.data() };
+          window.allFetchedRooms[item.id] = item;
+          batchItems.push(item);
         }
       });
-    } catch (e) {}
 
-    console.log("✅ Successfully Fetched Live Rooms:", roomsList.length);
-    
-    // Agar script.js ka card rendering function available hai toh data transfer karo
-    if (typeof window.renderRoomsOnDOM === "function") {
-      window.renderRoomsOnDOM(roomsList);
+      if (snap.size < remainingNeeded) {
+        propertiesPaginationState.sourceIndex++;
+        propertiesPaginationState.lastDoc = null;
+      }
     }
 
+    if (propertiesPaginationState.sourceIndex >= propertiesPaginationState.sources.length) {
+      propertiesPaginationState.hasMore = false;
+    }
+
+    return { items: batchItems, hasMore: propertiesPaginationState.hasMore };
   } catch (error) {
     console.error("❌ Database se data load karne me error: ", error);
+    return { items: batchItems, hasMore: propertiesPaginationState.hasMore, error };
+  } finally {
+    propertiesPaginationState.isFetching = false;
+  }
+}
+
+window.hasMoreFirestoreProperties = () => propertiesPaginationState.hasMore;
+window.isFetchingFirestoreProperties = () => propertiesPaginationState.isFetching;
+
+window.loadMorePropertiesBatch = async (customLimit) => {
+  if (!propertiesPaginationState.hasMore || propertiesPaginationState.isFetching) return [];
+  const batchLimit = customLimit || computeResponsiveBatchSize();
+  const { items, hasMore } = await fetchNextPropertiesBatch(batchLimit);
+
+  if (typeof window.appendRoomsBatchOnDOM === "function") {
+    window.appendRoomsBatchOnDOM(items, { isInitial: false, hasMore });
+  } else if (typeof window.renderRoomsOnDOM === "function") {
+    window.renderRoomsOnDOM(Object.values(window.allFetchedRooms || {}));
+  }
+  return items;
+};
+
+window.ensureAllPropertiesLoadedForFilter = async () => {
+  if (!propertiesPaginationState.hasMore || propertiesPaginationState.isDrainingForFilter) return false;
+  propertiesPaginationState.isDrainingForFilter = true;
+  let loadedAnyNew = false;
+
+  try {
+    while (propertiesPaginationState.hasMore) {
+      if (propertiesPaginationState.isFetching) {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        continue;
+      }
+      const { items } = await fetchNextPropertiesBatch(20);
+      if (items.length > 0) loadedAnyNew = true;
+    }
+    if (loadedAnyNew && typeof window.refreshActiveFilterResults === "function") {
+      window.refreshActiveFilterResults();
+    }
+    return loadedAnyNew;
+  } finally {
+    propertiesPaginationState.isDrainingForFilter = false;
+  }
+};
+
+async function fetchPropertiesFromDatabase() {
+  console.log("⏳ Connecting to Firestore (Dynamic Responsive Batching)...");
+  const initialLimit = computeResponsiveBatchSize();
+  const skeletonCount = Math.min(8, Math.max(4, initialLimit));
+  if (typeof window.showRoomSkeletons === "function") {
+    window.showRoomSkeletons(skeletonCount, { replaceExisting: true });
+  }
+  const { items, hasMore } = await fetchNextPropertiesBatch(initialLimit);
+
+  console.log(`✅ Initial Batch Fetched (${items.length} rooms, limit=${initialLimit}, hasMore=${hasMore})`);
+
+  if (typeof window.appendRoomsBatchOnDOM === "function") {
+    window.appendRoomsBatchOnDOM(items, { isInitial: true, hasMore });
+  } else if (typeof window.renderRoomsOnDOM === "function") {
+    window.renderRoomsOnDOM(items);
   }
 }
 
