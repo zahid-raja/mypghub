@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +19,10 @@
       --border: #e2e8f0;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -38,8 +42,9 @@
       top: 0;
       z-index: 1000;
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
+
     .back-btn {
       background: transparent;
       color: var(--text-muted);
@@ -51,8 +56,19 @@
       font-size: 13.5px;
       transition: all 0.2s;
     }
-    .back-btn:hover { background: #f1f5f9; color: var(--text); }
-    .title { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.4px; }
+
+    .back-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.4px;
+    }
+
     .add-booking-btn {
       background: var(--primary);
       color: white;
@@ -65,9 +81,17 @@
       box-shadow: 0 3px 6px rgba(30, 58, 138, 0.2);
       transition: all 0.2s;
     }
-    .add-booking-btn:hover { background: #172554; transform: translateY(-1px); }
 
-    .container { max-width: 1080px; margin: 32px auto; padding: 0 20px 60px; }
+    .add-booking-btn:hover {
+      background: #172554;
+      transform: translateY(-1px);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 32px auto;
+      padding: 0 20px 60px;
+    }
 
     /* 🏢 Buildings View */
     .view-header-box {
@@ -78,13 +102,162 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    .view-main-title { font-size: 24px; font-weight: 700; color: var(--text); margin: 0 0 6px 0; letter-spacing: -0.5px; }
-    .view-sub-title { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+    .view-main-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 6px 0;
+      letter-spacing: -0.5px;
+    }
+
+    .view-sub-title {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
     .buildings-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 24px;
     }
+
+    .building-card-enter {
+      animation: bCardFadeIn 0.22s ease-out both;
+    }
+
+    @keyframes bCardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .buildings-sentinel {
+      width: 100%;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 0 28px;
+    }
+
+    .buildings-sentinel-loader {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .buildings-sentinel-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: bSentinelSpin 0.7s linear infinite;
+    }
+
+    @keyframes bSentinelSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .building-card-enter {
+        animation: none;
+      }
+
+      .buildings-sentinel-spinner {
+        animation: none;
+      }
+
+      .b-skeleton-shimmer {
+        animation: none !important;
+        background: #e2e8f0 !important;
+      }
+    }
+
+    .building-skeleton-card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .b-skeleton-shimmer {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: bSkeletonShimmer 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bSkeletonShimmer {
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    .b-skeleton-img {
+      height: 180px;
+      width: 100%;
+    }
+
+    .b-skeleton-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .b-skeleton-line {
+      border-radius: 6px;
+    }
+
+    .b-skeleton-price {
+      height: 18px;
+      width: 44%;
+    }
+
+    .b-skeleton-title-1 {
+      height: 15px;
+      width: 82%;
+    }
+
+    .b-skeleton-title-2 {
+      height: 13px;
+      width: 62%;
+    }
+
+    .b-skeleton-btn {
+      height: 38px;
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+
     .building-card {
       background: var(--surface);
       border-radius: 16px;
@@ -95,14 +268,31 @@
       display: flex;
       flex-direction: column;
     }
+
     .building-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.12);
       border-color: #cbd5e1;
     }
-    .b-img-box { height: 180px; background: #e2e8f0; position: relative; overflow: hidden; }
-    .b-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
-    .building-card:hover .b-img { transform: scale(1.03); }
+
+    .b-img-box {
+      height: 180px;
+      background: #e2e8f0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .b-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    .building-card:hover .b-img {
+      transform: scale(1.03);
+    }
+
     .b-type-badge {
       position: absolute;
       top: 12px;
@@ -115,9 +305,30 @@
       font-weight: 600;
       backdrop-filter: blur(4px);
     }
-    .b-body { padding: 20px; display: flex; flex-direction: column; flex: 1; gap: 12px; }
-    .b-title { font-size: 18px; font-weight: 700; color: var(--text); }
-    .b-address { font-size: 13.5px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+
+    .b-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .b-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .b-address {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
     .btn-open-register {
       margin-top: auto;
       background: var(--primary);
@@ -134,7 +345,11 @@
       gap: 8px;
       transition: all 0.2s;
     }
-    .btn-open-register:hover { background: #172554; transform: translateY(-1px); }
+
+    .btn-open-register:hover {
+      background: #172554;
+      transform: translateY(-1px);
+    }
 
     /* 🛏️ Room Matrix View */
     .property-hero-card {
@@ -145,6 +360,7 @@
       margin-bottom: 24px;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
+
     .property-hero-top {
       display: flex;
       justify-content: space-between;
@@ -152,14 +368,26 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    .property-hero-info h2 { margin: 0 0 6px 0; font-size: 22px; font-weight: 700; color: var(--text); }
-    .property-hero-address { font-size: 14px; color: var(--text-muted); }
+
+    .property-hero-info h2 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .property-hero-address {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
     .matrix-stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 12px;
       margin-top: 20px;
     }
+
     .matrix-stat-card {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -167,11 +395,31 @@
       padding: 12px 14px;
       text-align: center;
     }
-    .matrix-stat-value { font-size: 22px; font-weight: 700; color: var(--text); }
-    .matrix-stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
-    .stat-vacant .matrix-stat-value { color: var(--success); }
-    .stat-occupied .matrix-stat-value { color: #d97706; }
-    .stat-dues .matrix-stat-value { color: var(--danger); }
+
+    .matrix-stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .matrix-stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .stat-vacant .matrix-stat-value {
+      color: var(--success);
+    }
+
+    .stat-occupied .matrix-stat-value {
+      color: #d97706;
+    }
+
+    .stat-dues .matrix-stat-value {
+      color: var(--danger);
+    }
 
     .matrix-controls-bar {
       display: flex;
@@ -181,7 +429,13 @@
       gap: 12px;
       margin-bottom: 20px;
     }
-    .filter-tabs-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .filter-tabs-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .filter-tab-btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -193,8 +447,18 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .filter-tab-btn:hover { background: #f1f5f9; color: var(--text); }
-    .filter-tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .filter-tab-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .filter-tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
     .matrix-search-box {
       display: flex;
       align-items: center;
@@ -204,7 +468,14 @@
       padding: 8px 14px;
       min-width: 240px;
     }
-    .matrix-search-box input { border: none; outline: none; font-size: 13.5px; width: 100%; background: transparent; }
+
+    .matrix-search-box input {
+      border: none;
+      outline: none;
+      font-size: 13.5px;
+      width: 100%;
+      background: transparent;
+    }
 
     .matrix-card {
       background: var(--surface);
@@ -213,6 +484,7 @@
       border: 1px solid var(--border);
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
     }
+
     .matrix-card-header {
       display: flex;
       justify-content: space-between;
@@ -223,7 +495,12 @@
     }
 
     /* Room Matrix Rows */
-    .room-matrix-list { display: flex; flex-direction: column; gap: 12px; }
+    .room-matrix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .room-box-row,
     .room-card-item {
       background: var(--surface);
@@ -237,18 +514,53 @@
       flex-wrap: nowrap;
       gap: 16px;
       transition: all 0.2s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
-    .room-box-row:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.06); transform: translateY(-1px); }
-    .room-box-row.status-vacant { border-left: 5px solid var(--success); background: #fcfdfc; }
-    .room-box-row.status-occupied { border-left: 5px solid #f59e0b; background: #fffdfa; }
-    .room-box-row.status-dues { border-left: 5px solid #ea580c; background: #fffaf5; }
 
-    .room-identity-group { width: 130px; flex-shrink: 0; }
-    .room-number-title { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
-    .room-type-tag { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+    .room-box-row:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+      transform: translateY(-1px);
+    }
 
-    .room-status-group { width: 160px; flex-shrink: 0; }
+    .room-box-row.status-vacant {
+      border-left: 5px solid var(--success);
+      background: #fcfdfc;
+    }
+
+    .room-box-row.status-occupied {
+      border-left: 5px solid #f59e0b;
+      background: #fffdfa;
+    }
+
+    .room-box-row.status-dues {
+      border-left: 5px solid #ea580c;
+      background: #fffaf5;
+    }
+
+    .room-identity-group {
+      width: 130px;
+      flex-shrink: 0;
+    }
+
+    .room-number-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .room-type-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .room-status-group {
+      width: 160px;
+      flex-shrink: 0;
+    }
+
     .room-status-badge {
       display: inline-flex;
       align-items: center;
@@ -260,9 +572,24 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
-    .badge-vacant { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .badge-occupied { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .badge-dues { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+
+    .badge-vacant {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .badge-occupied {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-dues {
+      background: #ffedd5;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+    }
 
     .dues-badge {
       display: inline-flex;
@@ -274,16 +601,59 @@
       font-weight: 700;
       letter-spacing: 0.3px;
     }
-    .dues-badge.badge-paid { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
-    .dues-badge.badge-unpaid { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 
-    .room-details-group { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 200px; }
-    .tenant-name-row { font-weight: 600; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    .tenant-name-row:hover { color: var(--primary-light); }
-    .room-rent-info { font-size: 13.5px; color: var(--text); }
-    .room-sub-info { font-size: 12.5px; color: var(--text-muted); font-style: italic; }
+    .dues-badge.badge-paid {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
 
-    .room-actions-group { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .dues-badge.badge-unpaid {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .room-details-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+      min-width: 200px;
+    }
+
+    .tenant-name-row {
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tenant-name-row:hover {
+      color: var(--primary-light);
+    }
+
+    .room-rent-info {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .room-sub-info {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .room-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
     .btn-room-action {
       border: none;
       padding: 9px 16px;
@@ -293,24 +663,56 @@
       font-size: 13px;
       transition: all 0.2s;
     }
-    .btn-book-room { background: var(--success); color: white; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.25); }
-    .btn-book-room:hover { background: #059669; transform: translateY(-1px); }
-    .btn-collect-rent { background: #eff6ff; color: var(--primary-light); border: 1px solid #bfdbfe; }
-    .btn-collect-rent:hover { background: var(--primary-light); color: white; }
-    .btn-view-details { background: #f8fafc; color: var(--text-muted); border: 1px solid var(--border); }
-    .btn-view-details:hover { background: #e2e8f0; color: var(--text); }
+
+    .btn-book-room {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-book-room:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+
+    .btn-collect-rent {
+      background: #eff6ff;
+      color: var(--primary-light);
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-collect-rent:hover {
+      background: var(--primary-light);
+      color: white;
+    }
+
+    .btn-view-details {
+      background: #f8fafc;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-view-details:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
     .btn-vacate-room {
       background: #fef2f2;
       color: #dc2626;
       border: 1px solid #fecaca;
     }
+
     .btn-vacate-room:hover {
       background: #dc2626;
       color: #ffffff;
       border-color: #dc2626;
       transform: translateY(-1px);
     }
-    .btn-text-full { display: inline; }
+
+    .btn-text-full {
+      display: inline;
+    }
 
     /* Modals & Forms */
     .modal {
@@ -326,6 +728,7 @@
       align-items: center;
       justify-content: center;
     }
+
     .modal-content {
       background: var(--surface);
       border-radius: 20px;
@@ -337,6 +740,7 @@
       overflow-y: auto;
       border: 1px solid var(--border);
     }
+
     .modal-title {
       font-size: 18.5px;
       font-weight: 700;
@@ -347,7 +751,17 @@
       position: relative;
       line-height: 1.35;
     }
-    .modal-title::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 60px; height: 2px; background: var(--primary-light); }
+
+    .modal-title::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 60px;
+      height: 2px;
+      background: var(--primary-light);
+    }
+
     .modal-header-with-close {
       display: flex;
       justify-content: space-between;
@@ -357,6 +771,7 @@
       padding-bottom: 10px;
       position: relative;
     }
+
     .modal-header-with-close::after {
       content: '';
       position: absolute;
@@ -366,14 +781,17 @@
       height: 2px;
       background: var(--primary-light);
     }
+
     .modal-header-with-close .modal-title {
       margin-bottom: 0;
       padding-bottom: 0;
       border-bottom: none;
     }
+
     .modal-header-with-close .modal-title::after {
       display: none;
     }
+
     .modal-actions-add-tenant {
       display: flex;
       align-items: center;
@@ -381,6 +799,7 @@
       gap: 12px;
       margin-top: 24px;
     }
+
     .btn-add-tenant-footer {
       width: 44px;
       height: 44px;
@@ -397,6 +816,7 @@
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
+
     .btn-add-tenant-footer:hover {
       background: var(--primary-light);
       border-color: var(--primary-light);
@@ -404,9 +824,11 @@
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
     }
+
     .btn-add-tenant-footer:active {
       transform: translateY(0);
     }
+
     .btn-add-secondary-tenant {
       width: 100%;
       background: #eff6ff;
@@ -423,12 +845,14 @@
       gap: 8px;
       transition: all 0.2s ease;
     }
+
     .btn-add-secondary-tenant:hover {
       background: #dbeafe;
       border-color: var(--primary-light);
       color: var(--primary);
       transform: translateY(-1px);
     }
+
     .secondary-tenant-card {
       display: none;
       margin-top: 10px;
@@ -438,6 +862,7 @@
       border-radius: 12px;
       animation: fadeInSlide 0.25s ease-out;
     }
+
     .secondary-tenant-header {
       display: flex;
       justify-content: space-between;
@@ -446,6 +871,7 @@
       padding-bottom: 8px;
       border-bottom: 1px dashed #cbd5e1;
     }
+
     .secondary-tenant-title {
       font-weight: 700;
       font-size: 13.5px;
@@ -454,6 +880,7 @@
       align-items: center;
       gap: 6px;
     }
+
     .btn-remove-secondary {
       background: #fee2e2;
       color: #b91c1c;
@@ -465,18 +892,41 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
+
     .btn-remove-secondary:hover {
       background: #dc2626;
       color: #ffffff;
       border-color: #dc2626;
     }
+
     @keyframes fadeInSlide {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-    .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; }
-    .form-group input, .form-group select {
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 12px;
       border: 1px solid var(--border);
@@ -485,16 +935,84 @@
       transition: all 0.2s;
       background: #fff;
     }
-    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
-    .form-group input:disabled, .form-group select:disabled { background: #f1f5f9; color: var(--text-muted); cursor: not-allowed; }
-    .phone-input-container { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .phone-prefix { background: #f1f5f9; border-right: 1px solid var(--border); padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
-    .phone-input-container input { border: none; flex: 1; }
-    .custom-occ-group { display: none; margin-top: 10px; }
-    .security-lock-display { background: #f0fdfa; border: 1px dashed #5eead4; color: #0f766e; padding: 14px; border-radius: 10px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 14px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-    .btn-cancel { background: #f1f5f9; color: var(--text-muted); border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background 0.2s; }
-    .btn-cancel:hover { background: #e2e8f0; color: var(--text); }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .form-group input:disabled,
+    .form-group select:disabled {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .phone-input-container {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .phone-prefix {
+      background: #f1f5f9;
+      border-right: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .phone-input-container input {
+      border: none;
+      flex: 1;
+    }
+
+    .custom-occ-group {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .security-lock-display {
+      background: #f0fdfa;
+      border: 1px dashed #5eead4;
+      color: #0f766e;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-cancel {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .btn-cancel:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
     .btn-vacate {
       background: #fef2f2;
       color: #dc2626;
@@ -509,55 +1027,268 @@
       gap: 6px;
       transition: all 0.2s;
     }
+
     .btn-vacate:hover {
       background: #dc2626;
       color: #ffffff;
       border-color: #dc2626;
     }
-    .btn-submit { color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+
+    .btn-submit {
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
 
     /* Rent Collection Styles */
-    .pending-collect-container { display: flex; flex-direction: column; gap: 16px; margin-bottom: 10px; }
-    .collect-month-row { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #f8fafc; }
-    .collect-month-header { display: flex; justify-content: space-between; align-items: center; }
-    .collect-month-info { display: flex; flex-direction: column; gap: 4px; }
-    .collect-month-name { font-weight: 700; color: var(--text); font-size: 15px; }
-    .collect-month-dueamt { font-size: 13.5px; color: var(--danger); font-weight: 600; }
-    .collect-input-wrapper { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
-    .collect-field-group { display: flex; gap: 10px; align-items: center; }
-    .collect-field-group input { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 600; }
-    .btn-action-pay { background: var(--primary-light); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; }
-    .btn-action-pay:hover { background: var(--primary); }
-    .btn-action-submit { background: var(--success); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; }
-    .btn-future-trigger { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); width: 100%; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; text-align: center; font-size: 13.5px; transition: all 0.2s; margin-top: 10px; }
-    .btn-future-trigger:hover { background: #e2e8f0; }
-    .future-months-panel { display: none; margin-top: 12px; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .pending-collect-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .collect-month-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .collect-month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .collect-month-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .collect-month-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .collect-month-dueamt {
+      font-size: 13.5px;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .collect-input-wrapper {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .collect-field-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .collect-field-group input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-action-pay {
+      background: var(--primary-light);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .btn-action-pay:hover {
+      background: var(--primary);
+    }
+
+    .btn-action-submit {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .btn-future-trigger {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-size: 13.5px;
+      transition: all 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn-future-trigger:hover {
+      background: #e2e8f0;
+    }
+
+    .future-months-panel {
+      display: none;
+      margin-top: 12px;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
 
     /* Statement & History Styles */
-    .btn-history-trigger { background: transparent; color: var(--primary-light); border: 1px dashed var(--primary-light); width: 100%; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; text-align: center; font-size: 14px; transition: all 0.2s; margin-top: 15px; margin-bottom: 5px; }
-    .btn-history-trigger:hover { background: #eff6ff; color: var(--primary); }
-    .history-dropdown-panel { display: none; margin-top: 15px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .breakdown-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-    .month-status-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-    .month-status-card.unpaid-card { border-left: 4px solid var(--danger); background: #fef2f2; }
-    .month-status-card.paid-card { border-left: 4px solid var(--success); background: #f0fdf4; }
-    .month-status-card.partial-card { border-left: 4px solid var(--warning); background: #fffbeb; }
-    .month-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
-    .month-badge.unpaid { background: #fee2e2; color: #991b1b; }
-    .month-badge.paid { background: #d1fae5; color: #065f46; }
-    .month-badge.partial { background: #fef3c7; color: #92400e; }
-    .history-card-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; max-height: 180px; overflow-y: auto; }
-    .history-item { font-size: 13px; padding: 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: var(--surface); margin-bottom: 6px; border-radius: 6px; }
-    .history-item:last-child { margin-bottom: 0; border-bottom: none; }
+    .btn-history-trigger {
+      background: transparent;
+      color: var(--primary-light);
+      border: 1px dashed var(--primary-light);
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-size: 14px;
+      transition: all 0.2s;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
 
-    .empty-msg { text-align: center; padding: 40px; color: var(--text-muted); font-style: italic; }
+    .btn-history-trigger:hover {
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .history-dropdown-panel {
+      display: none;
+      margin-top: 15px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .breakdown-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .month-status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .month-status-card.unpaid-card {
+      border-left: 4px solid var(--danger);
+      background: #fef2f2;
+    }
+
+    .month-status-card.paid-card {
+      border-left: 4px solid var(--success);
+      background: #f0fdf4;
+    }
+
+    .month-status-card.partial-card {
+      border-left: 4px solid var(--warning);
+      background: #fffbeb;
+    }
+
+    .month-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .month-badge.unpaid {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .month-badge.paid {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .month-badge.partial {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .history-card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      font-size: 13px;
+      padding: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      margin-bottom: 6px;
+      border-radius: 6px;
+    }
+
+    .history-item:last-child {
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
 
     .header-spacer {
       width: 140px;
       visibility: hidden;
     }
+
     @media (max-width: 600px) {
-      .header-spacer { display: none; }
+      .header-spacer {
+        display: none;
+      }
     }
 
     /* 🏷️ Vacant Breakdown in Register View */
@@ -572,6 +1303,7 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+
     .vacant-breakdown-title {
       font-size: 13px;
       font-weight: 700;
@@ -582,15 +1314,18 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
+
     .vacant-breakdown-icon {
       font-size: 14px;
     }
+
     .vacant-breakdown-pills {
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .vacant-breakdown-pill {
       background: #ffffff;
       border: 1px solid #86efac;
@@ -602,19 +1337,23 @@
       gap: 5px;
       box-shadow: 0 1px 2px rgba(16, 185, 129, 0.08);
     }
+
     .vacant-pill-name {
       font-weight: 700;
       color: #065f46;
     }
+
     .vacant-pill-count {
       font-weight: 600;
       color: #059669;
     }
+
     .vacant-breakdown-pill.vacant-none {
       color: #64748b;
       border-color: #cbd5e1;
       background: #f8fafc;
     }
+
     .vacant-breakdown-sep {
       color: #86efac;
       font-weight: 700;
@@ -638,16 +1377,19 @@
       max-width: 100%;
       flex-wrap: wrap;
     }
+
     .b-vacant-summary-tag .b-vacant-dot {
       font-size: 10px;
       display: inline-flex;
       align-items: center;
     }
+
     .b-vacant-summary-tag .b-vacant-sep {
       color: #6ee7b7;
       margin: 0 4px;
       font-weight: 700;
     }
+
     .b-vacant-summary-tag.is-empty {
       background: #f8fafc;
       border-color: #e2e8f0;
@@ -655,8 +1397,15 @@
     }
 
     @media (max-width: 768px) {
-      .matrix-controls-bar { flex-direction: column; align-items: stretch; }
-      .matrix-search-box { width: 100%; }
+      .matrix-controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .matrix-search-box {
+        width: 100%;
+      }
+
       .room-box-row,
       .room-card-item {
         display: flex;
@@ -667,10 +1416,30 @@
         gap: 10px;
         padding: 12px 14px;
       }
-      .room-identity-group { width: auto; flex-shrink: 0; }
-      .room-status-group { width: auto; flex-shrink: 0; }
-      .room-details-group { flex: 1 1 auto; min-width: 0; }
-      .room-actions-group { width: auto; flex-shrink: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+
+      .room-identity-group {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .room-status-group {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .room-details-group {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .room-actions-group {
+        width: auto;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
     }
 
     /* 📱 Compact Mobile Row Layout for Room Cards */
@@ -678,12 +1447,15 @@
       .container {
         padding: 0 10px 40px;
       }
+
       .matrix-card {
         padding: 14px 10px;
       }
+
       .room-matrix-list {
         gap: 8px;
       }
+
       .room-box-row,
       .room-card-item {
         display: flex !important;
@@ -696,11 +1468,13 @@
         min-width: 0 !important;
         box-sizing: border-box !important;
       }
+
       .room-identity-group {
         width: auto !important;
         flex-shrink: 0 !important;
         min-width: 0 !important;
       }
+
       .room-number-title,
       .room-card-item .room-title {
         font-size: 13px !important;
@@ -708,15 +1482,18 @@
         white-space: nowrap !important;
         line-height: 1.2 !important;
       }
+
       .room-type-tag {
         font-size: 10.5px !important;
         white-space: nowrap !important;
         margin-top: 1px !important;
       }
+
       .room-status-group {
         width: auto !important;
         flex-shrink: 0 !important;
       }
+
       .room-status-badge,
       .room-card-item .status-badge {
         padding: 3px 7px !important;
@@ -725,12 +1502,14 @@
         letter-spacing: 0 !important;
         gap: 3px !important;
       }
+
       .room-details-group {
         flex: 1 1 auto !important;
         min-width: 0 !important;
         gap: 2px !important;
         overflow: hidden !important;
       }
+
       .room-rent-info,
       .room-card-item .room-rent-info {
         font-size: 11.5px !important;
@@ -739,6 +1518,7 @@
         text-overflow: ellipsis !important;
         line-height: 1.2 !important;
       }
+
       .tenant-name-row {
         font-size: 11.5px !important;
         white-space: nowrap !important;
@@ -746,17 +1526,20 @@
         text-overflow: ellipsis !important;
         gap: 4px !important;
       }
+
       .room-sub-info {
         font-size: 10px !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
       }
+
       .dues-badge {
         padding: 2px 5px !important;
         font-size: 9.5px !important;
         white-space: nowrap !important;
       }
+
       .room-actions-group {
         width: auto !important;
         flex-shrink: 0 !important;
@@ -765,6 +1548,7 @@
         gap: 4px !important;
         flex-wrap: nowrap !important;
       }
+
       .btn-room-action,
       .room-card-item .btn-action {
         padding: 6px 9px !important;
@@ -773,6 +1557,7 @@
         white-space: nowrap !important;
         border-radius: 6px !important;
       }
+
       .btn-text-full {
         display: none !important;
       }
@@ -798,11 +1583,13 @@
       transition: all 0.2s ease;
       white-space: nowrap;
     }
+
     .btn-history-header:hover {
       background: #1d4ed8 !important;
       transform: translateY(-1px);
       box-shadow: 0 4px 10px rgba(30, 64, 175, 0.35);
     }
+
     .btn-history-header:active {
       transform: translateY(0);
     }
@@ -811,6 +1598,7 @@
       max-width: 580px;
       width: 92%;
     }
+
     .history-modal-header {
       display: flex;
       justify-content: space-between;
@@ -818,11 +1606,13 @@
       margin-bottom: 16px;
       position: relative;
     }
+
     .history-modal-subtitle {
       font-size: 13px;
       color: var(--text-muted);
       margin-top: 4px;
     }
+
     .history-close-x {
       background: transparent;
       border: none;
@@ -833,10 +1623,12 @@
       border-radius: 6px;
       transition: all 0.15s;
     }
+
     .history-close-x:hover {
       background: #f1f5f9;
       color: var(--text);
     }
+
     .history-search-container {
       display: flex;
       align-items: center;
@@ -847,6 +1639,7 @@
       margin-bottom: 16px;
       gap: 8px;
     }
+
     .history-search-container input {
       border: none;
       background: transparent;
@@ -855,6 +1648,7 @@
       font-size: 13.5px;
       color: var(--text);
     }
+
     .history-list-wrapper {
       max-height: 52vh;
       overflow-y: auto;
@@ -863,6 +1657,7 @@
       gap: 12px;
       padding-right: 4px;
     }
+
     .past-tenant-item {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -871,10 +1666,12 @@
       transition: all 0.2s ease;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
+
     .past-tenant-item:hover {
       border-color: #cbd5e1;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
     }
+
     .past-tenant-header-row {
       padding: 14px 16px;
       display: flex;
@@ -885,14 +1682,17 @@
       background: #ffffff;
       transition: background 0.15s;
     }
+
     .past-tenant-header-row:hover {
       background: #f8fafc;
     }
+
     .past-tenant-identity {
       display: flex;
       align-items: center;
       gap: 12px;
     }
+
     .past-tenant-avatar {
       width: 38px;
       height: 38px;
@@ -906,11 +1706,13 @@
       flex-shrink: 0;
       border: 1px solid var(--border);
     }
+
     .past-tenant-name {
       font-weight: 700;
       font-size: 15px;
       color: var(--text);
     }
+
     .past-tenant-phone {
       font-size: 13px;
       color: var(--text-muted);
@@ -919,11 +1721,13 @@
       align-items: center;
       gap: 4px;
     }
+
     .past-tenant-meta {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     .past-tenant-room-badge {
       background: #f1f5f9;
       color: var(--text-muted);
@@ -932,41 +1736,56 @@
       font-size: 12px;
       font-weight: 600;
     }
+
     .past-tenant-chevron {
       font-size: 12px;
       color: var(--text-muted);
       transition: transform 0.2s ease;
       padding: 4px;
     }
+
     .past-tenant-chevron.open {
       transform: rotate(180deg);
     }
+
     .past-tenant-details-card {
       background: #f8fafc;
       border-top: 1px solid var(--border);
       padding: 16px;
       animation: fadeInDetails 0.2s ease;
     }
+
     @keyframes fadeInDetails {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .past-details-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
+
     @media (max-width: 480px) {
       .past-details-grid {
         grid-template-columns: 1fr;
       }
     }
+
     .past-detail-box {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
     }
+
     .past-detail-label {
       font-size: 11px;
       text-transform: uppercase;
@@ -975,11 +1794,13 @@
       letter-spacing: 0.4px;
       margin-bottom: 4px;
     }
+
     .past-detail-value {
       font-size: 14px;
       font-weight: 700;
       color: var(--text);
     }
+
     .history-status-pill {
       display: inline-flex;
       align-items: center;
@@ -991,16 +1812,19 @@
       letter-spacing: 0.3px;
       text-transform: uppercase;
     }
+
     .history-status-pill.status-paid {
       background: #d1fae5;
       color: #065f46;
       border: 1px solid #a7f3d0;
     }
+
     .history-status-pill.status-unpaid {
       background: #fee2e2;
       color: #b91c1c;
       border: 1px solid #fecaca;
     }
+
     .history-status-pill.status-neutral {
       background: #f1f5f9;
       color: #475569;
@@ -1008,6 +1832,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Top Bar Layout -->
@@ -1023,7 +1848,8 @@
       <div class="view-header-box">
         <div>
           <h2 class="view-main-title">🏢 Select Building</h2>
-          <p class="view-sub-title">Select a property below to open its dedicated Room Matrix Register & manage bookings.</p>
+          <p class="view-sub-title">Select a property below to open its dedicated Room Matrix Register & manage
+            bookings.</p>
         </div>
       </div>
 
@@ -1040,21 +1866,27 @@
       <!-- Filters & Search Toolbar -->
       <div class="matrix-controls-bar">
         <div class="filter-tabs-group">
-          <button class="filter-tab-btn active" id="tabAll" onclick="window.filterRoomMatrix('all')">All Rooms (<span id="countAll">0</span>)</button>
-          <button class="filter-tab-btn" id="tabVacant" onclick="window.filterRoomMatrix('vacant')">🟢 Vacant (<span id="countVacant">0</span>)</button>
-          <button class="filter-tab-btn" id="tabOccupied" onclick="window.filterRoomMatrix('occupied')">🟡 Occupied (<span id="countOccupied">0</span>)</button>
-          <button class="filter-tab-btn" id="tabDues" onclick="window.filterRoomMatrix('dues')">⚠️ Has Dues (<span id="countDues">0</span>)</button>
+          <button class="filter-tab-btn active" id="tabAll" onclick="window.filterRoomMatrix('all')">All Rooms (<span
+              id="countAll">0</span>)</button>
+          <button class="filter-tab-btn" id="tabVacant" onclick="window.filterRoomMatrix('vacant')">🟢 Vacant (<span
+              id="countVacant">0</span>)</button>
+          <button class="filter-tab-btn" id="tabOccupied" onclick="window.filterRoomMatrix('occupied')">🟡 Occupied
+            (<span id="countOccupied">0</span>)</button>
+          <button class="filter-tab-btn" id="tabDues" onclick="window.filterRoomMatrix('dues')">⚠️ Has Dues (<span
+              id="countDues">0</span>)</button>
         </div>
         <div class="matrix-search-box">
           <span style="margin-right: 8px;">🔍</span>
-          <input type="text" id="matrixSearchInput" placeholder="Search room no. or tenant..." oninput="window.onSearchMatrixInput(this.value)">
+          <input type="text" id="matrixSearchInput" placeholder="Search room no. or tenant..."
+            oninput="window.onSearchMatrixInput(this.value)">
         </div>
       </div>
 
       <!-- Room Matrix Rows/Boxes Holder -->
       <div class="matrix-card">
         <div class="matrix-card-header">
-          <div style="font-weight: 700; color: var(--text); font-size: 16.5px;" id="matrixLedgerMonthTitle">📋 Room Matrix Register</div>
+          <div style="font-weight: 700; color: var(--text); font-size: 16.5px;" id="matrixLedgerMonthTitle">📋 Room
+            Matrix Register</div>
           <span style="font-size: 13px; color: var(--text-muted);" id="matrixFilteredCount">Showing all units</span>
         </div>
         <div id="roomsMatrixHolder">
@@ -1086,7 +1918,8 @@
           <label>Mobile Contact Number</label>
           <div class="phone-input-container">
             <span class="phone-prefix">+91</span>
-            <input type="tel" id="addMobile" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" required>
+            <input type="tel" id="addMobile" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" required>
           </div>
         </div>
         <div class="form-group">
@@ -1127,7 +1960,8 @@
               <label>Tenant 2 Mobile Contact Number</label>
               <div class="phone-input-container">
                 <span class="phone-prefix">+91</span>
-                <input type="tel" id="addSecondaryMobile" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+                <input type="tel" id="addSecondaryMobile" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210"
+                  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
               </div>
             </div>
             <div class="form-group">
@@ -1165,8 +1999,10 @@
           <input type="date" id="addJoiningDate" required>
         </div>
         <div class="modal-actions modal-actions-add-tenant">
-          <button type="button" class="btn-add-tenant-footer" id="btnAddTenantFooter" onclick="window.handleAddTenantFooterClick()" title="Add Tenant" aria-label="Add Tenant">➕</button>
-          <button type="submit" class="btn-submit" id="btnRegisterRecord" style="background:var(--primary-light); margin-left: auto;">Register Record</button>
+          <button type="button" class="btn-add-tenant-footer" id="btnAddTenantFooter"
+            onclick="window.handleAddTenantFooterClick()" title="Add Tenant" aria-label="Add Tenant">➕</button>
+          <button type="submit" class="btn-submit" id="btnRegisterRecord"
+            style="background:var(--primary-light); margin-left: auto;">Register Record</button>
         </div>
       </form>
     </div>
@@ -1180,7 +2016,8 @@
         Tenant: <span id="popRentName" style="color: var(--primary); font-weight: 700;">-</span>
       </div>
       <div id="currentMonthContainer" class="pending-collect-container"></div>
-      <button type="button" class="btn-future-trigger" id="futureMonthsTriggerBtn" onclick="window.toggleFutureMonthsPanel()">➕ Pay for Future Months (Next 5 Months)</button>
+      <button type="button" class="btn-future-trigger" id="futureMonthsTriggerBtn"
+        onclick="window.toggleFutureMonthsPanel()">➕ Pay for Future Months (Next 5 Months)</button>
       <div class="future-months-panel" id="futureMonthsPanel">
         <div id="futureMonthsContainer" class="pending-collect-container"></div>
       </div>
@@ -1208,7 +2045,8 @@
           <label>Registered Mobile Number</label>
           <div class="phone-input-container">
             <span class="phone-prefix">+91</span>
-            <input type="tel" id="detailMobile" pattern="[0-9]{10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" required disabled>
+            <input type="tel" id="detailMobile" pattern="[0-9]{10}" maxlength="10"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" required disabled>
           </div>
         </div>
         <div class="form-group">
@@ -1242,8 +2080,10 @@
         </div>
 
         <!-- Secondary Tenant View in Audit Modal -->
-        <div id="detailSecondaryGroup" style="display: none; margin-bottom: 20px; padding: 14px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
-          <div style="font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+        <div id="detailSecondaryGroup"
+          style="display: none; margin-bottom: 20px; padding: 14px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
+          <div
+            style="font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
             👥 Secondary Tenant / Roommate (Tenant 2)
           </div>
           <div class="form-group">
@@ -1267,19 +2107,28 @@
           </div>
         </div>
 
-        <button type="button" class="btn-history-trigger" id="toggleHistoryBtn" onclick="window.toggleHistoryPanel()">📊 View Statement & Transaction History ↓</button>
+        <button type="button" class="btn-history-trigger" id="toggleHistoryBtn" onclick="window.toggleHistoryPanel()">📊
+          View Statement & Transaction History ↓</button>
         <div class="history-dropdown-panel" id="historyDropdownPanel">
-          <label style="font-size: 12px; font-weight: 700; color: var(--text); display:block; margin-bottom:8px; text-transform: uppercase;">📊 Cyclical Statement Balance</label>
+          <label
+            style="font-size: 12px; font-weight: 700; color: var(--text); display:block; margin-bottom:8px; text-transform: uppercase;">📊
+            Cyclical Statement Balance</label>
           <div class="breakdown-box" id="breakdownContainer"></div>
-          <label style="font-size: 12px; font-weight: 700; color: var(--primary-light); display:block; margin-top:15px; margin-bottom:8px; text-transform: uppercase;">💰 Verified Transaction Receipts</label>
+          <label
+            style="font-size: 12px; font-weight: 700; color: var(--primary-light); display:block; margin-top:15px; margin-bottom:8px; text-transform: uppercase;">💰
+            Verified Transaction Receipts</label>
           <div class="history-card-box" id="historyContainer"></div>
         </div>
 
         <div class="modal-actions" id="detailActions">
           <button type="button" class="btn-cancel" onclick="window.closeModal('detailModal')">Close</button>
-          <button type="button" class="btn-vacate" id="detailVacateBtn" onclick="window.vacateRoom(document.getElementById('detailTenantId').value)">🗑️ Delete / Vacate Room</button>
-          <button type="button" class="btn-submit" id="editTriggerBtn" onclick="window.enableEditMode()" style="background: var(--warning);">Modify Data</button>
-          <button type="submit" class="btn-submit" id="saveEditBtn" style="display:none; background: var(--success);">Commit Changes</button>
+          <button type="button" class="btn-vacate" id="detailVacateBtn"
+            onclick="window.vacateRoom(document.getElementById('detailTenantId').value)">🗑️ Delete / Vacate
+            Room</button>
+          <button type="button" class="btn-submit" id="editTriggerBtn" onclick="window.enableEditMode()"
+            style="background: var(--warning);">Modify Data</button>
+          <button type="submit" class="btn-submit" id="saveEditBtn"
+            style="display:none; background: var(--success);">Commit Changes</button>
         </div>
       </form>
     </div>
@@ -1293,12 +2142,14 @@
           <div class="modal-title" style="margin-bottom: 4px; padding-bottom: 6px;">📜 Past Tenants History</div>
           <div class="history-modal-subtitle" id="historyModalSubtitle">Records of vacated and checked-out tenants</div>
         </div>
-        <button type="button" class="history-close-x" onclick="window.closeModal('historyModal')" title="Close">✕</button>
+        <button type="button" class="history-close-x" onclick="window.closeModal('historyModal')"
+          title="Close">✕</button>
       </div>
 
       <div class="history-search-container">
         <span class="history-search-icon">🔍</span>
-        <input type="text" id="historySearchInput" placeholder="Filter by past tenant name or phone..." oninput="window.filterPastTenantsList(this.value)">
+        <input type="text" id="historySearchInput" placeholder="Filter by past tenant name or phone..."
+          oninput="window.filterPastTenantsList(this.value)">
       </div>
 
       <div class="history-list-wrapper" id="pastTenantsListHolder">
@@ -1314,7 +2165,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc, query, where, limit, startAfter, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxP405IU4nljGIF9LzA4WeVLVk2kb8OEU",
@@ -1403,6 +2254,7 @@
 
     window.openBuildingRegister = async (buildingId) => {
       if (!buildingId) return;
+      resetBuildingsPagination();
       currentActiveBuildingId = buildingId;
 
       document.getElementById("buildingView").style.display = "none";
@@ -1491,68 +2343,42 @@
       if (configuredConfigs.length === 0 && building.inventory) {
         const inv = building.inventory;
         if (inv.flats) {
-          if (inv.flats.bhk1 && Number(inv.flats.bhk1.total || inv.flats.bhk1.totalCount || 0) > 0) {
-            configuredConfigs.push({
-              type: "Flat",
-              category: "1 BHK FLAT",
-              totalCount: Number(inv.flats.bhk1.total || inv.flats.bhk1.totalCount),
-              rent: Number(inv.flats.bhk1.rent || 0),
-              prefix: "Flat-",
-              initialVacant: inv.flats.bhk1.vacant !== undefined ? Number(inv.flats.bhk1.vacant) : Number(inv.flats.bhk1.total || inv.flats.bhk1.totalCount)
-            });
-          }
-          if (inv.flats.bhk2 && Number(inv.flats.bhk2.total || inv.flats.bhk2.totalCount || 0) > 0) {
-            configuredConfigs.push({
-              type: "Flat",
-              category: "2 BHK FLAT",
-              totalCount: Number(inv.flats.bhk2.total || inv.flats.bhk2.totalCount),
-              rent: Number(inv.flats.bhk2.rent || 0),
-              prefix: "Flat-2-",
-              initialVacant: inv.flats.bhk2.vacant !== undefined ? Number(inv.flats.bhk2.vacant) : Number(inv.flats.bhk2.total || inv.flats.bhk2.totalCount)
-            });
-          }
-          if (inv.flats.bhk3 && Number(inv.flats.bhk3.total || inv.flats.bhk3.totalCount || 0) > 0) {
-            configuredConfigs.push({
-              type: "Flat",
-              category: "3 BHK FLAT",
-              totalCount: Number(inv.flats.bhk3.total || inv.flats.bhk3.totalCount),
-              rent: Number(inv.flats.bhk3.rent || 0),
-              prefix: "Flat-3-",
-              initialVacant: inv.flats.bhk3.vacant !== undefined ? Number(inv.flats.bhk3.vacant) : Number(inv.flats.bhk3.total || inv.flats.bhk3.totalCount)
-            });
-          }
+          Object.keys(inv.flats).forEach(k => {
+            const item = inv.flats[k];
+            const tot = Number(item?.total || item?.totalCount || 0);
+            if (tot > 0) {
+              const catName = (item.name || (k === 'bhk1' ? '1 BHK FLAT' : k === 'bhk2' ? '2 BHK FLAT' : k === 'bhk3' ? '3 BHK FLAT' : k.toUpperCase())).toUpperCase();
+              const prefix = k === 'bhk1' ? 'Flat-' : k === 'bhk2' ? 'Flat-2-' : k === 'bhk3' ? 'Flat-3-' : `Flat-${k.replace(/[^a-zA-Z0-9]/g, '')}-`;
+              configuredConfigs.push({
+                type: "Flat",
+                category: catName,
+                totalCount: tot,
+                rent: Number(item.rent || 0),
+                prefix: prefix,
+                maxCapacity: Number(item.maxCapacity || (k === 'bhk1' ? 2 : k === 'bhk2' ? 4 : k === 'bhk3' ? 6 : 4)),
+                initialVacant: item.vacant !== undefined ? Number(item.vacant) : tot
+              });
+            }
+          });
         }
         if (inv.rooms) {
-          if (inv.rooms.single && Number(inv.rooms.single.total || inv.rooms.single.totalCount || 0) > 0) {
-            configuredConfigs.push({
-              type: "Room",
-              category: "SINGLE ROOM",
-              totalCount: Number(inv.rooms.single.total || inv.rooms.single.totalCount),
-              rent: Number(inv.rooms.single.rent || 0),
-              prefix: "SR-",
-              initialVacant: inv.rooms.single.vacant !== undefined ? Number(inv.rooms.single.vacant) : Number(inv.rooms.single.total || inv.rooms.single.totalCount)
-            });
-          }
-          if (inv.rooms.double && Number(inv.rooms.double.total || inv.rooms.double.totalCount || 0) > 0) {
-            configuredConfigs.push({
-              type: "Room",
-              category: "DOUBLE ROOM",
-              totalCount: Number(inv.rooms.double.total || inv.rooms.double.totalCount),
-              rent: Number(inv.rooms.double.rent || 0),
-              prefix: "DR-",
-              initialVacant: inv.rooms.double.vacant !== undefined ? Number(inv.rooms.double.vacant) : Number(inv.rooms.double.total || inv.rooms.double.totalCount)
-            });
-          }
-          if (inv.rooms.triple && Number(inv.rooms.triple.total || inv.rooms.triple.totalCount || 0) > 0) {
-            configuredConfigs.push({
-              type: "Room",
-              category: "TRIPLE ROOM",
-              totalCount: Number(inv.rooms.triple.total || inv.rooms.triple.totalCount),
-              rent: Number(inv.rooms.triple.rent || 0),
-              prefix: "TR-",
-              initialVacant: inv.rooms.triple.vacant !== undefined ? Number(inv.rooms.triple.vacant) : Number(inv.rooms.triple.total || inv.rooms.triple.totalCount)
-            });
-          }
+          Object.keys(inv.rooms).forEach(k => {
+            const item = inv.rooms[k];
+            const tot = Number(item?.total || item?.totalCount || 0);
+            if (tot > 0) {
+              const catName = (item.name || (k === 'single' ? 'SINGLE ROOM' : k === 'double' ? 'DOUBLE ROOM' : k === 'triple' ? 'TRIPLE ROOM' : k.toUpperCase())).toUpperCase();
+              const prefix = k === 'single' ? 'SR-' : k === 'double' ? 'DR-' : k === 'triple' ? 'TR-' : `RM-${k.replace(/[^a-zA-Z0-9]/g, '')}-`;
+              configuredConfigs.push({
+                type: "Room",
+                category: catName,
+                totalCount: tot,
+                rent: Number(item.rent || 0),
+                prefix: prefix,
+                maxCapacity: Number(item.maxCapacity || (k === 'single' ? 1 : k === 'double' ? 2 : k === 'triple' ? 3 : 2)),
+                initialVacant: item.vacant !== undefined ? Number(item.vacant) : tot
+              });
+            }
+          });
         }
       }
 
@@ -1599,6 +2425,7 @@
             type: cfg.type,
             category: cfg.category,
             rent: cfg.rent,
+            maxCapacity: Number(cfg.maxCapacity || (cfg.type === 'Flat' ? 4 : 1)),
             isOccupied: false
           });
         }
@@ -1651,22 +2478,316 @@
     }
 
     /* ========================================================
-       BUILDINGS LIST ENGINE (#buildingView)
+       BUILDINGS LIST ENGINE (#buildingView - Dynamic Responsive Batching)
        ======================================================== */
+    const buildingsPaginationState = {
+      token: 0,
+      sourceKind: null,
+      lastDoc: null,
+      hasMore: false,
+      isFetching: false,
+      allManualBookings: [],
+      observer: null,
+      autoFillRafId: null,
+      gridEl: null,
+      sentinelEl: null
+    };
+
+    function getDynamicBuildingsBatchLimit() {
+      const screenHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+      const screenWidth = window.innerWidth || document.documentElement.clientWidth || 1024;
+      if (screenWidth <= 768 || screenHeight < 650) {
+        return 4;
+      }
+      return Math.min(12, Math.max(6, Math.round(screenHeight / 135)));
+    }
+
+    function resetBuildingsPagination() {
+      buildingsPaginationState.token++;
+      if (buildingsPaginationState.observer) {
+        buildingsPaginationState.observer.disconnect();
+        buildingsPaginationState.observer = null;
+      }
+      if (buildingsPaginationState.autoFillRafId !== null) {
+        cancelAnimationFrame(buildingsPaginationState.autoFillRafId);
+        buildingsPaginationState.autoFillRafId = null;
+      }
+      buildingsPaginationState.sourceKind = null;
+      buildingsPaginationState.lastDoc = null;
+      buildingsPaginationState.hasMore = false;
+      buildingsPaginationState.isFetching = false;
+      buildingsPaginationState.allManualBookings = [];
+      buildingsPaginationState.gridEl = null;
+      buildingsPaginationState.sentinelEl = null;
+    }
+
+    function buildBookingBuildingCard(docSnap, allManualBookings) {
+      const b = docSnap.data();
+      const id = docSnap.id;
+      const name = b.name || b.houseName || b.buildingName || "Building " + id.slice(0, 4);
+      const address = b.address || b.exactAddress || "Address not provided";
+      const type = b.pgType || b.type || "Property";
+      const photo = b.mainPhotoUrl || b.imageUrl || "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=80";
+
+      // Calculate vacant breakdown for this building card
+      const bBookings = allManualBookings.filter(bk => {
+        if (bk.propertyId === id || bk.buildingId === id) {
+          const st = (bk.status || "Active").toLowerCase();
+          const rStatus = (bk.roomStatus || "").toLowerCase();
+          return st !== "vacated" && st !== "cancelled" && st !== "inactive" && st !== "deleted" && rStatus !== "vacant" && bk.isActive !== false && !bk.isSecondaryTenant && bk.tenantRole !== "secondary";
+        }
+        return false;
+      });
+
+      const { unitsList, vacantByType } = computeBuildingVacancy(b, bBookings);
+
+      const vacantItems = Object.keys(vacantByType)
+        .filter(cat => vacantByType[cat] > 0)
+        .map(cat => ({
+          name: formatShortRoomType(cat),
+          count: vacantByType[cat]
+        }));
+
+      // Sort descending by count so room type with more vacancies displays first (e.g. 2 BHK (20) | 1 BHK (2))
+      vacantItems.sort((a, b) => b.count - a.count);
+
+      let vacantTagHtml = '';
+      if (vacantItems.length > 0) {
+        const summaryStr = vacantItems.map(it => `${it.name} (${it.count})`).join(' <span class="b-vacant-sep">|</span> ');
+        vacantTagHtml = `
+          <div class="b-vacant-summary-tag">
+            <span class="b-vacant-dot">🟢</span>
+            <span class="b-vacant-tag-text">${summaryStr}</span>
+          </div>
+        `;
+      } else if (unitsList.length > 0) {
+        vacantTagHtml = `
+          <div class="b-vacant-summary-tag is-empty">
+            <span class="b-vacant-dot">⚪</span>
+            <span class="b-vacant-tag-text">Fully Occupied (0 Vacant)</span>
+          </div>
+        `;
+      } else {
+        vacantTagHtml = `
+          <div class="b-vacant-summary-tag is-empty">
+            <span class="b-vacant-dot">⚪</span>
+            <span class="b-vacant-tag-text">No Units Configured</span>
+          </div>
+        `;
+      }
+
+      const card = document.createElement("div");
+      card.className = "building-card building-card-enter";
+      card.innerHTML = `
+        <div class="b-img-box">
+          <img class="b-img" src="${photo}" alt="${name}" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=80'">
+          <span class="b-type-badge">${type}</span>
+        </div>
+        <div class="b-body">
+          <div class="b-title">🏢 ${name}</div>
+          <div class="b-address">📍 ${address}</div>
+          ${vacantTagHtml}
+          <button class="btn-open-register" onclick="window.openBuildingRegister('${id}')">
+            <span>📋 Open Register</span>
+            <span>➔</span>
+          </button>
+        </div>
+      `;
+      return card;
+    }
+
+    function buildBuildingSkeletonCard() {
+      const card = document.createElement("div");
+      card.className = "building-skeleton-card";
+      card.setAttribute("aria-hidden", "true");
+      card.innerHTML = `
+        <div class="b-skeleton-img b-skeleton-shimmer"></div>
+        <div class="b-skeleton-body">
+          <div class="b-skeleton-line b-skeleton-price b-skeleton-shimmer"></div>
+          <div class="b-skeleton-line b-skeleton-title-1 b-skeleton-shimmer"></div>
+          <div class="b-skeleton-line b-skeleton-title-2 b-skeleton-shimmer"></div>
+          <div class="b-skeleton-btn b-skeleton-shimmer"></div>
+        </div>
+      `;
+      return card;
+    }
+
+    function removeBuildingSkeletons(gridEl) {
+      if (!gridEl) return;
+      gridEl.querySelectorAll(".building-skeleton-card").forEach(el => el.remove());
+    }
+
+    function showBuildingSkeletons(gridEl, count) {
+      if (!gridEl) return;
+      removeBuildingSkeletons(gridEl);
+      const safeCount = Math.min(8, Math.max(4, Number(count) || getDynamicBuildingsBatchLimit()));
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < safeCount; i++) {
+        fragment.appendChild(buildBuildingSkeletonCard());
+      }
+      gridEl.appendChild(fragment);
+    }
+
+    function updateBuildingsSentinelUI(isLoading, hasMore) {
+      const sentinel = buildingsPaginationState.sentinelEl;
+      if (!sentinel) return;
+      if (isLoading) {
+        sentinel.style.display = "flex";
+        sentinel.innerHTML = `<div class="buildings-sentinel-loader"><span class="buildings-sentinel-spinner"></span><span>Loading more buildings...</span></div>`;
+      } else if (hasMore) {
+        sentinel.style.display = "flex";
+        sentinel.innerHTML = "";
+      } else {
+        sentinel.style.display = "none";
+        sentinel.innerHTML = "";
+      }
+    }
+
+    function queryBuildingsBatch(sourceKind, batchLimit, afterDoc) {
+      if (sourceKind === "buildings_owner") {
+        const ref = collection(db, "buildings");
+        return afterDoc
+          ? query(ref, where("ownerUid", "==", currentOwnerUid), startAfter(afterDoc), limit(batchLimit))
+          : query(ref, where("ownerUid", "==", currentOwnerUid), limit(batchLimit));
+      }
+      if (sourceKind === "buildings_all") {
+        const ref = collection(db, "buildings");
+        return afterDoc
+          ? query(ref, startAfter(afterDoc), limit(batchLimit))
+          : query(ref, limit(batchLimit));
+      }
+      const ref = collection(db, "pghub_properties");
+      return afterDoc
+        ? query(ref, where("ownerUid", "==", currentOwnerUid), startAfter(afterDoc), limit(batchLimit))
+        : query(ref, where("ownerUid", "==", currentOwnerUid), limit(batchLimit));
+    }
+
+    function scheduleBuildingsAutoFillCheck(loadToken) {
+      if (buildingsPaginationState.autoFillRafId !== null) {
+        cancelAnimationFrame(buildingsPaginationState.autoFillRafId);
+      }
+      buildingsPaginationState.autoFillRafId = requestAnimationFrame(() => {
+        buildingsPaginationState.autoFillRafId = null;
+        if (loadToken !== buildingsPaginationState.token) return;
+        const viewEl = document.getElementById("buildingView");
+        if (viewEl && viewEl.style.display === "none") return;
+        if (!buildingsPaginationState.hasMore || buildingsPaginationState.isFetching) return;
+
+        const winHeight = window.innerHeight || document.documentElement.clientHeight;
+        const contentHeight = document.documentElement.scrollHeight;
+        const sentinel = buildingsPaginationState.sentinelEl;
+        const sentinelTop = sentinel ? sentinel.getBoundingClientRect().top : Infinity;
+
+        if (contentHeight <= winHeight || sentinelTop <= winHeight + 40) {
+          fetchNextBuildingsBatch(loadToken);
+        }
+      });
+    }
+
+    function attachBuildingsSentinelObserver(loadToken) {
+      if (buildingsPaginationState.observer) {
+        buildingsPaginationState.observer.disconnect();
+        buildingsPaginationState.observer = null;
+      }
+      const sentinel = buildingsPaginationState.sentinelEl;
+      if (!sentinel || !buildingsPaginationState.hasMore || typeof IntersectionObserver !== "function") return;
+
+      buildingsPaginationState.observer = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (!entry || !entry.isIntersecting) return;
+        if (loadToken !== buildingsPaginationState.token) return;
+        const viewEl = document.getElementById("buildingView");
+        if (viewEl && viewEl.style.display === "none") return;
+        fetchNextBuildingsBatch(loadToken);
+      }, { root: null, rootMargin: "200px 0px", threshold: 0.01 });
+
+      buildingsPaginationState.observer.observe(sentinel);
+    }
+
+    async function fetchNextBuildingsBatch(loadToken) {
+      if (loadToken !== buildingsPaginationState.token) return;
+      if (!buildingsPaginationState.hasMore || buildingsPaginationState.isFetching) return;
+
+      buildingsPaginationState.isFetching = true;
+      updateBuildingsSentinelUI(false, true);
+      const batchLimit = getDynamicBuildingsBatchLimit();
+      showBuildingSkeletons(buildingsPaginationState.gridEl, batchLimit);
+
+      try {
+        const q = queryBuildingsBatch(
+          buildingsPaginationState.sourceKind,
+          batchLimit,
+          buildingsPaginationState.lastDoc
+        );
+        const snap = await getDocs(q);
+        if (loadToken !== buildingsPaginationState.token) return;
+
+        removeBuildingSkeletons(buildingsPaginationState.gridEl);
+
+        if (!snap.empty && buildingsPaginationState.gridEl) {
+          buildingsPaginationState.lastDoc = snap.docs[snap.docs.length - 1];
+          const fragment = document.createDocumentFragment();
+          snap.forEach((docSnap) => {
+            fragment.appendChild(buildBookingBuildingCard(docSnap, buildingsPaginationState.allManualBookings));
+          });
+          buildingsPaginationState.gridEl.appendChild(fragment);
+        }
+
+        if (snap.size < batchLimit) {
+          buildingsPaginationState.hasMore = false;
+          if (buildingsPaginationState.observer) {
+            buildingsPaginationState.observer.disconnect();
+            buildingsPaginationState.observer = null;
+          }
+          updateBuildingsSentinelUI(false, false);
+        } else {
+          updateBuildingsSentinelUI(false, true);
+          attachBuildingsSentinelObserver(loadToken);
+          scheduleBuildingsAutoFillCheck(loadToken);
+        }
+      } catch (err) {
+        console.warn("Error fetching next buildings batch:", err);
+        buildingsPaginationState.hasMore = false;
+        updateBuildingsSentinelUI(false, false);
+      } finally {
+        removeBuildingSkeletons(buildingsPaginationState.gridEl);
+        if (loadToken === buildingsPaginationState.token) {
+          buildingsPaginationState.isFetching = false;
+        }
+      }
+    }
+
     async function loadBuildingsList() {
       const holder = document.getElementById("buildingsListHolder");
       if (!holder) return;
-      holder.innerHTML = `<div class="empty-msg">Fetching buildings from Firestore... ⏳</div>`;
+
+      resetBuildingsPagination();
+      const loadToken = buildingsPaginationState.token;
+      const initialLimit = getDynamicBuildingsBatchLimit();
+
+      holder.innerHTML = "";
+      const initialSkeletonGrid = document.createElement("div");
+      initialSkeletonGrid.className = "buildings-grid";
+      showBuildingSkeletons(initialSkeletonGrid, initialLimit);
+      holder.appendChild(initialSkeletonGrid);
 
       try {
         let snapshot = null;
+        let activeSourceKind = null;
+
         try {
-          const qBuildings = query(collection(db, "buildings"), where("ownerUid", "==", currentOwnerUid));
-          const snap = await getDocs(qBuildings);
-          if (!snap.empty) snapshot = snap;
-          else {
-            const allBuildings = await getDocs(collection(db, "buildings"));
-            if (!allBuildings.empty) snapshot = allBuildings;
+          const snap = await getDocs(queryBuildingsBatch("buildings_owner", initialLimit, null));
+          if (loadToken !== buildingsPaginationState.token) return;
+          if (!snap.empty) {
+            snapshot = snap;
+            activeSourceKind = "buildings_owner";
+          } else {
+            const allBuildings = await getDocs(queryBuildingsBatch("buildings_all", initialLimit, null));
+            if (loadToken !== buildingsPaginationState.token) return;
+            if (!allBuildings.empty) {
+              snapshot = allBuildings;
+              activeSourceKind = "buildings_all";
+            }
           }
         } catch (e) {
           // Fallback if collection doesn't exist
@@ -1674,9 +2795,12 @@
 
         if (!snapshot || snapshot.empty) {
           try {
-            const qProps = query(collection(db, "pghub_properties"), where("ownerUid", "==", currentOwnerUid));
-            snapshot = await getDocs(qProps);
-          } catch (e) {}
+            snapshot = await getDocs(queryBuildingsBatch("properties_owner", initialLimit, null));
+            if (loadToken !== buildingsPaginationState.token) return;
+            if (snapshot && !snapshot.empty) {
+              activeSourceKind = "properties_owner";
+            }
+          } catch (e) { }
         }
 
         holder.innerHTML = "";
@@ -1693,100 +2817,52 @@
           return;
         }
 
-        // Fetch all active manual bookings for vacancy calculation on building cards
+        // Fetch all active manual bookings once for vacancy calculation on building cards
         let allManualBookings = [];
         try {
           const qBookings = query(collection(db, "pghub_manual_bookings"), where("ownerId", "==", currentOwnerUid));
           const snapBookings = await getDocs(qBookings);
           snapBookings.forEach(d => allManualBookings.push({ id: d.id, ...d.data() }));
-        } catch (e) {}
+        } catch (e) { }
 
         if (allManualBookings.length === 0) {
           try {
             const snapAll = await getDocs(collection(db, "pghub_manual_bookings"));
             snapAll.forEach(d => allManualBookings.push({ id: d.id, ...d.data() }));
-          } catch (e) {}
+          } catch (e) { }
         }
+
+        if (loadToken !== buildingsPaginationState.token) return;
 
         const grid = document.createElement("div");
         grid.className = "buildings-grid";
 
+        const sentinel = document.createElement("div");
+        sentinel.id = "buildingsListSentinel";
+        sentinel.className = "buildings-sentinel";
+        sentinel.setAttribute("aria-live", "polite");
+
+        const fragment = document.createDocumentFragment();
         snapshot.forEach(docSnap => {
-          const b = docSnap.data();
-          const id = docSnap.id;
-          const name = b.name || b.houseName || b.buildingName || "Building " + id.slice(0, 4);
-          const address = b.address || b.exactAddress || "Address not provided";
-          const type = b.pgType || b.type || "Property";
-          const photo = b.mainPhotoUrl || b.imageUrl || "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=80";
-
-          // Calculate vacant breakdown for this building card
-          const bBookings = allManualBookings.filter(bk => {
-            if (bk.propertyId === id || bk.buildingId === id) {
-              const st = (bk.status || "Active").toLowerCase();
-              const rStatus = (bk.roomStatus || "").toLowerCase();
-              return st !== "vacated" && st !== "cancelled" && st !== "inactive" && st !== "deleted" && rStatus !== "vacant" && bk.isActive !== false && !bk.isSecondaryTenant && bk.tenantRole !== "secondary";
-            }
-            return false;
-          });
-
-          const { unitsList, vacantByType } = computeBuildingVacancy(b, bBookings);
-
-          const vacantItems = Object.keys(vacantByType)
-            .filter(cat => vacantByType[cat] > 0)
-            .map(cat => ({
-              name: formatShortRoomType(cat),
-              count: vacantByType[cat]
-            }));
-
-          // Sort descending by count so room type with more vacancies displays first (e.g. 2 BHK (20) | 1 BHK (2))
-          vacantItems.sort((a, b) => b.count - a.count);
-
-          let vacantTagHtml = '';
-          if (vacantItems.length > 0) {
-            const summaryStr = vacantItems.map(it => `${it.name} (${it.count})`).join(' <span class="b-vacant-sep">|</span> ');
-            vacantTagHtml = `
-              <div class="b-vacant-summary-tag">
-                <span class="b-vacant-dot">🟢</span>
-                <span class="b-vacant-tag-text">${summaryStr}</span>
-              </div>
-            `;
-          } else if (unitsList.length > 0) {
-            vacantTagHtml = `
-              <div class="b-vacant-summary-tag is-empty">
-                <span class="b-vacant-dot">⚪</span>
-                <span class="b-vacant-tag-text">Fully Occupied (0 Vacant)</span>
-              </div>
-            `;
-          } else {
-            vacantTagHtml = `
-              <div class="b-vacant-summary-tag is-empty">
-                <span class="b-vacant-dot">⚪</span>
-                <span class="b-vacant-tag-text">No Units Configured</span>
-              </div>
-            `;
-          }
-
-          const card = document.createElement("div");
-          card.className = "building-card";
-          card.innerHTML = `
-            <div class="b-img-box">
-              <img class="b-img" src="${photo}" alt="${name}" onerror="this.src='https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=80'">
-              <span class="b-type-badge">${type}</span>
-            </div>
-            <div class="b-body">
-              <div class="b-title">🏢 ${name}</div>
-              <div class="b-address">📍 ${address}</div>
-              ${vacantTagHtml}
-              <button class="btn-open-register" onclick="window.openBuildingRegister('${id}')">
-                <span>📋 Open Register</span>
-                <span>➔</span>
-              </button>
-            </div>
-          `;
-          grid.appendChild(card);
+          fragment.appendChild(buildBookingBuildingCard(docSnap, allManualBookings));
         });
+        grid.appendChild(fragment);
 
         holder.appendChild(grid);
+        holder.appendChild(sentinel);
+
+        buildingsPaginationState.sourceKind = activeSourceKind;
+        buildingsPaginationState.lastDoc = snapshot.docs[snapshot.docs.length - 1];
+        buildingsPaginationState.hasMore = snapshot.size >= initialLimit;
+        buildingsPaginationState.allManualBookings = allManualBookings;
+        buildingsPaginationState.gridEl = grid;
+        buildingsPaginationState.sentinelEl = sentinel;
+
+        updateBuildingsSentinelUI(false, buildingsPaginationState.hasMore);
+        if (buildingsPaginationState.hasMore) {
+          attachBuildingsSentinelObserver(loadToken);
+          scheduleBuildingsAutoFillCheck(loadToken);
+        }
       } catch (err) {
         holder.innerHTML = `<div class="empty-msg" style="color:red;">Error loading buildings: ${err.message}</div>`;
       }
@@ -1795,7 +2871,7 @@
     /* ========================================================
        ROOM MATRIX REGISTER ENGINE: loadBuildingRegister
        ======================================================== */
-    window.loadBuildingRegister = async function(buildingId) {
+    window.loadBuildingRegister = async function (buildingId) {
       if (!buildingId) return;
       currentActiveBuildingId = buildingId;
 
@@ -1863,7 +2939,7 @@
             localTenantsCache[bDoc.id] = b;
             buildingBookings.push({ id: bDoc.id, ...b });
           });
-        } catch (e) {}
+        } catch (e) { }
 
         if (buildingBookings.length === 0) {
           try {
@@ -1876,7 +2952,7 @@
                 buildingBookings.push({ id: bDoc.id, ...b });
               }
             });
-          } catch (e) {}
+          } catch (e) { }
         }
 
         if (buildingBookings.length === 0 && currentOwnerUid) {
@@ -1890,7 +2966,7 @@
                 buildingBookings.push({ id: bDoc.id, ...b });
               }
             });
-          } catch (e) {}
+          } catch (e) { }
         }
 
         buildingBookings = buildingBookings.filter(b => {
@@ -2153,14 +3229,14 @@
               <div class="room-sub-info">Available for booking</div>
             </div>
             <div class="room-actions-group">
-              <button class="btn-room-action btn-action btn-book-room" onclick="window.openBookRoomModal('${currentActiveBuildingId}', '${room.number}', '${room.type}', ${room.rent || 0}, '${(room.category || '').replace(/'/g, "\\'")}')">
+              <button class="btn-room-action btn-action btn-book-room" onclick="window.openBookRoomModal('${currentActiveBuildingId}', '${room.number}', '${room.type}', ${room.rent || 0}, '${(room.category || '').replace(/'/g, "\\'")}', ${room.maxCapacity || 0})">
                 ➕ Book<span class="btn-text-full"> Room</span>
               </button>
             </div>
           `;
         } else {
           const isDuesUnpaid = room.duesStatus === "UNPAID" || room.duesAmount > 0;
-          const statusBadge = isDuesUnpaid 
+          const statusBadge = isDuesUnpaid
             ? `<span class="room-status-badge status-badge badge-dues">🟠 Occupied</span>`
             : `<span class="room-status-badge status-badge badge-occupied">🟡 Occupied</span>`;
 
@@ -2265,48 +3341,41 @@
     }
 
     window.currentModalRoomOccupancy = 'SINGLE';
+    window.currentModalMaxCapacity = 1;
 
     window.updateAddTenantFooterVisibility = () => {
       const addBtn = document.getElementById("btnAddTenantFooter");
       if (!addBtn) return;
 
-      const occType = window.currentModalRoomOccupancy || 'SINGLE';
+      const maxCap = Number(window.currentModalMaxCapacity) || 1;
       const secFields = document.getElementById("secondaryTenantFields");
       const isSecOpen = secFields && secFields.style.display !== "none";
       const extraCount = document.querySelectorAll(".extra-tenant-card").length;
-      const totalSecondaryCount = (isSecOpen ? 1 : 0) + extraCount;
+      const currentTenantCount = 1 + (isSecOpen ? 1 : 0) + extraCount;
 
-      if (occType === 'SINGLE') {
-        // Single Room: Do NOT display the "➕" button at all. Only show "Register Record".
+      // If maxCap is 1 (e.g. Single room) or total tenants in form reached maxCap, hide ➕ button
+      if (maxCap <= 1 || currentTenantCount >= maxCap) {
         addBtn.style.display = "none";
-      } else if (occType === 'DOUBLE') {
-        // Double Room:
-        // Show "➕" icon on the 1st tenant form.
-        // On the 2nd tenant form, HIDE the "➕" icon completely (since max occupancy is 2) and show only the "Register Record" button.
-        if (totalSecondaryCount >= 1) {
-          addBtn.style.display = "none";
-        } else {
-          addBtn.style.display = "inline-flex";
-        }
-      } else if (occType === 'TRIPLE') {
-        if (totalSecondaryCount >= 2) {
-          addBtn.style.display = "none";
-        } else {
-          addBtn.style.display = "inline-flex";
-        }
       } else {
-        // Flat (1BHK/2BHK/3BHK): Keep the "➕" icon visible so additional flatmates/roommates can be added as needed.
         addBtn.style.display = "inline-flex";
       }
     };
 
     window.handleAddTenantFooterClick = () => {
-      const occType = window.currentModalRoomOccupancy || 'SINGLE';
-      if (occType === 'SINGLE') return;
-
+      const maxCap = Number(window.currentModalMaxCapacity) || 1;
       const secSection = document.getElementById("secondaryTenantSection");
       const secFields = document.getElementById("secondaryTenantFields");
       if (!secSection || !secFields) return;
+
+      const isSecOpen = secFields && secFields.style.display !== "none";
+      const extraCount = document.querySelectorAll(".extra-tenant-card").length;
+      const currentTenantCount = 1 + (isSecOpen ? 1 : 0) + extraCount;
+
+      if (currentTenantCount >= maxCap) {
+        alert(`Maximum occupant capacity (${maxCap} Persons) reached for this unit.`);
+        window.updateAddTenantFooterVisibility();
+        return;
+      }
 
       secSection.style.display = "block";
 
@@ -2318,7 +3387,7 @@
           nameInput.focus();
           secFields.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
-      } else if (occType === 'FLAT' || occType === 'TRIPLE') {
+      } else if (currentTenantCount < maxCap) {
         // Additional flatmate / roommate
         window.addExtraFlatmateForm();
       }
@@ -2424,7 +3493,7 @@
     window.removeSecondaryTenantForm = () => {
       const fields = document.getElementById("secondaryTenantFields");
       if (fields) fields.style.display = "none";
-      
+
       const secName = document.getElementById("addSecondaryName");
       const secMobile = document.getElementById("addSecondaryMobile");
       const secEmail = document.getElementById("addSecondaryEmail");
@@ -2471,7 +3540,7 @@
       document.getElementById("addModal").style.display = "flex";
     };
 
-    window.openBookRoomModal = (buildingId, roomNumber, roomType, defaultRent, roomCategory) => {
+    window.openBookRoomModal = (buildingId, roomNumber, roomType, defaultRent, roomCategory, maxCapacity) => {
       document.getElementById("addForm").reset();
       document.getElementById("customOccWrapper").style.display = "none";
 
@@ -2485,27 +3554,71 @@
           roomType = firstVacant.type;
           defaultRent = firstVacant.rent;
           roomCategory = firstVacant.category;
+          if (maxCapacity === undefined || maxCapacity === null) {
+            maxCapacity = firstVacant.maxCapacity;
+          }
         }
       }
+
+      // If maxCapacity was not directly passed or is 0, attempt lookup from currentMatrixItems
+      if ((!maxCapacity || Number(maxCapacity) <= 0) && roomNumber && window.currentMatrixItems) {
+        const unitMatch = window.currentMatrixItems.find(u => u.number === roomNumber);
+        if (unitMatch && unitMatch.maxCapacity) {
+          maxCapacity = unitMatch.maxCapacity;
+        }
+      }
+
+      // Check currentBuildingData inventory if still unset
+      if ((!maxCapacity || Number(maxCapacity) <= 0) && currentBuildingData && currentBuildingData.inventory) {
+        const inv = currentBuildingData.inventory;
+        const normCat = String(roomCategory || '').toUpperCase();
+        if (inv.flats) {
+          if (normCat.includes('1 BHK') && inv.flats.bhk1 && inv.flats.bhk1.maxCapacity) maxCapacity = inv.flats.bhk1.maxCapacity;
+          else if (normCat.includes('2 BHK') && inv.flats.bhk2 && inv.flats.bhk2.maxCapacity) maxCapacity = inv.flats.bhk2.maxCapacity;
+          else if (normCat.includes('3 BHK') && inv.flats.bhk3 && inv.flats.bhk3.maxCapacity) maxCapacity = inv.flats.bhk3.maxCapacity;
+        }
+        if (inv.rooms) {
+          if (normCat.includes('SINGLE') && inv.rooms.single && inv.rooms.single.maxCapacity) maxCapacity = inv.rooms.single.maxCapacity;
+          else if (normCat.includes('DOUBLE') && inv.rooms.double && inv.rooms.double.maxCapacity) maxCapacity = inv.rooms.double.maxCapacity;
+          else if (normCat.includes('TRIPLE') && inv.rooms.triple && inv.rooms.triple.maxCapacity) maxCapacity = inv.rooms.triple.maxCapacity;
+        }
+      }
+
+      // Fallback defaults based on occupancy type
+      const occType = determineRoomOccupancyType(roomNumber, roomType, roomCategory);
+      window.currentModalRoomOccupancy = occType;
+
+      if (!maxCapacity || Number(maxCapacity) <= 0) {
+        if (occType === 'SINGLE') maxCapacity = 1;
+        else if (occType === 'DOUBLE') maxCapacity = 2;
+        else if (occType === 'TRIPLE') maxCapacity = 3;
+        else {
+          const normCat = String(roomCategory || '').toUpperCase();
+          if (normCat.includes('1 BHK') || normCat.includes('1BHK')) maxCapacity = 2;
+          else if (normCat.includes('2 BHK') || normCat.includes('2BHK')) maxCapacity = 4;
+          else if (normCat.includes('3 BHK') || normCat.includes('3BHK')) maxCapacity = 6;
+          else maxCapacity = 4;
+        }
+      }
+
+      window.currentModalMaxCapacity = Number(maxCapacity);
 
       document.getElementById("addRoomNumberInput").value = roomNumber || "";
       document.getElementById("addRoomTypeSelect").value = roomType || "Room";
       if (defaultRent) document.getElementById("addRent").value = defaultRent;
       document.getElementById("addJoiningDate").value = new Date().toISOString().split('T')[0];
 
-      // Update Modal Header Title: ONLY display Room Type and Designation Number (e.g. "2 BHK Flat - Flat-2-01" or "Double Bed - DR-01")
+      // Update Modal Header Title: Room Type and Designation Number + Capacity indicator
       const modalTitleEl = document.getElementById("addModalTitle");
       if (modalTitleEl) {
         const friendlyCat = formatRoomCategoryForTitle(roomNumber, roomType, roomCategory);
+        const capLabel = window.currentModalMaxCapacity > 1 ? ` (Max: ${window.currentModalMaxCapacity} Persons)` : ` (Max: 1 Person)`;
         if (roomNumber) {
-          modalTitleEl.innerText = `${friendlyCat} - ${roomNumber}`;
+          modalTitleEl.innerText = `${friendlyCat} - ${roomNumber}${capLabel}`;
         } else {
-          modalTitleEl.innerText = friendlyCat || "Room Booking";
+          modalTitleEl.innerText = `${friendlyCat || "Room Booking"}${capLabel}`;
         }
       }
-
-      // Track room occupancy type: 'SINGLE' | 'DOUBLE' | 'FLAT' | 'TRIPLE'
-      window.currentModalRoomOccupancy = determineRoomOccupancyType(roomNumber, roomType, roomCategory);
 
       // Reset secondary tenant form & configure footer button visibility
       window.resetSecondaryTenantForm();
@@ -2519,7 +3632,7 @@
       if (id === 'detailModal') window.disableEditMode();
     };
 
-    window.onclick = function(event) {
+    window.onclick = function (event) {
       if (event.target.classList.contains('modal')) {
         window.closeModal(event.target.id);
       }
@@ -2665,6 +3778,7 @@
         monthlyAccounts: initialMonthlyAccounts,
         paymentHistory: [],
         createdAt: Date.now(),
+        maxCapacity: window.currentModalMaxCapacity || 1,
         hasSecondaryTenant: hasSecondary || additionalTenants.length > 0,
         secondaryTenant: secondaryData,
         tenants: [
@@ -2788,14 +3902,14 @@
       const futureContainer = document.getElementById("futureMonthsContainer");
       currentContainer.innerHTML = "";
       futureContainer.innerHTML = "";
-      
+
       document.getElementById("futureMonthsPanel").style.display = "none";
       document.getElementById("futureMonthsTriggerBtn").innerText = "➕ Pay for Future Months (Next 5 Months)";
 
       let monthlyAccounts = tenant.monthlyAccounts || {};
       let hasCurrentOrPastDues = false;
 
-      Object.keys(monthlyAccounts).sort((a,b) => {
+      Object.keys(monthlyAccounts).sort((a, b) => {
         const [mA, yA] = a.split("-").map(Number);
         const [mB, yB] = b.split("-").map(Number);
         return yA !== yB ? yA - yB : mA - mB;
@@ -2931,7 +4045,7 @@
       }
 
       const jd = new Date(tenant.joiningDate);
-      document.getElementById("detailJoiningDate").value = isNaN(jd.getTime()) ? tenant.joiningDate : jd.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+      document.getElementById("detailJoiningDate").value = isNaN(jd.getTime()) ? tenant.joiningDate : jd.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
       document.getElementById("historyDropdownPanel").style.display = "none";
       document.getElementById("toggleHistoryBtn").innerText = "📊 View Statement & Transaction History ↓";
@@ -2940,18 +4054,18 @@
       breakdownBox.innerHTML = "";
       let monthlyAccounts = tenant.monthlyAccounts || {};
 
-      Object.keys(monthlyAccounts).sort((a,b) => {
+      Object.keys(monthlyAccounts).sort((a, b) => {
         const [mA, yA] = a.split("-").map(Number);
         const [mB, yB] = b.split("-").map(Number);
         return yB !== yA ? yB - yA : mB - mA;
       }).forEach(mKey => {
         const mLabel = parseLabelToFormat(mKey);
         const acc = monthlyAccounts[mKey];
-        
+
         let statusClass = "unpaid";
         let cardTheme = "unpaid-card";
         let labelText = "Settlement Pending";
-        
+
         if (acc.baki === 0) {
           statusClass = "paid";
           cardTheme = "paid-card";
@@ -3036,12 +4150,12 @@
 
       let monthlyAccounts = tenant.monthlyAccounts || {};
       Object.keys(monthlyAccounts).forEach(mKey => {
-         if (monthlyAccounts[mKey].paid === 0) {
-            monthlyAccounts[mKey].totalPayable = updatedRent;
-            monthlyAccounts[mKey].baki = updatedRent;
-         }
+        if (monthlyAccounts[mKey].paid === 0) {
+          monthlyAccounts[mKey].totalPayable = updatedRent;
+          monthlyAccounts[mKey].baki = updatedRent;
+        }
       });
-      
+
       const emailField = document.getElementById("detailEmail");
       const updatedData = {
         name: document.getElementById("detailName").value.trim(),
@@ -3060,7 +4174,7 @@
         const secMobile = document.getElementById("detailSecondaryMobile") ? document.getElementById("detailSecondaryMobile").value.trim() : "";
         const secEmail = document.getElementById("detailSecondaryEmail") ? document.getElementById("detailSecondaryEmail").value.trim() : "";
         const secOcc = document.getElementById("detailSecondaryOccupation") ? document.getElementById("detailSecondaryOccupation").value.trim() : "";
-        
+
         updatedData.hasSecondaryTenant = true;
         updatedData.secondaryTenant = {
           name: secName,
@@ -3174,17 +4288,17 @@
       if (typeof val.toDate === "function") {
         try {
           return val.toDate().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-        } catch (e) {}
+        } catch (e) { }
       }
       if (val && typeof val.seconds === "number") {
         try {
           return new Date(val.seconds * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-        } catch (e) {}
+        } catch (e) { }
       }
       if (typeof val === "number") {
         try {
           return new Date(val).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-        } catch (e) {}
+        } catch (e) { }
       }
       if (typeof val === "string") {
         const d = new Date(val);
@@ -3257,7 +4371,7 @@
           );
           const snap3 = await getDocs(q3);
           snap3.forEach(d => pastTenantsMap.set(d.id, { id: d.id, ...d.data() }));
-        } catch (e) {}
+        } catch (e) { }
 
         try {
           const q4 = query(
@@ -3267,7 +4381,7 @@
           );
           const snap4 = await getDocs(q4);
           snap4.forEach(d => pastTenantsMap.set(d.id, { id: d.id, ...d.data() }));
-        } catch (e) {}
+        } catch (e) { }
 
         // Fallback: check building/property documents to catch any case differences (e.g. "deleted", "checked_out")
         if (pastTenantsMap.size === 0) {
@@ -3281,7 +4395,7 @@
                 pastTenantsMap.set(d.id, { id: d.id, ...data });
               }
             });
-          } catch (e) {}
+          } catch (e) { }
 
           try {
             const qFb2 = query(collection(db, "pghub_manual_bookings"), where("buildingId", "==", targetBuildingId));
@@ -3293,7 +4407,7 @@
                 pastTenantsMap.set(d.id, { id: d.id, ...data });
               }
             });
-          } catch (e) {}
+          } catch (e) { }
         }
 
         window.currentPastTenantsList = Array.from(pastTenantsMap.values());
@@ -3460,4 +4574,5 @@
     };
   </script>
 </body>
+
 </html>
