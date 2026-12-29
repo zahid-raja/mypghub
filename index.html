@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MyPGHub</title>
+  <link rel="stylesheet" href="shared-back-btn.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Custom Styling for Favorites & Dynamic UI */
+    .dynamic-amenities-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .dynamic-tag {
+      padding: 6px 12px;
+      border-radius: 15px;
+      background: #e3f2fd;
+      color: #2874f0;
+      border: 1px solid #2874f0;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .dynamic-row-item {
+      margin: 8px 0;
+      font-size: 14px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .cat-btn {
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease-in-out;
+    }
+    .cat-btn.active {
+      background-color: #2874f0 !important;
+      color: #ffffff !important;
+      border-color: #2874f0 !important;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(40, 116, 240, 0.3);
+    }
+
+    .dots-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 15px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-wrap: wrap;
+      overflow-x: hidden;
+    }
+
+    /* Top Right Favorite Button Highlight Style */
+    .fav-header-btn {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+    .fav-header-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 🔍 FIXED SEARCH SUGGESTIONS & CHIPS STYLING */
+    .search-box-container {
+      position: relative;
+      flex-grow: 1;
+    }
+    
+    .suggestions-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      z-index: 99999;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+
+    .suggestion-item {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+      color: #2d3748;
+    }
+
+    .suggestion-item:hover {
+      background-color: #edf2f7;
+    }
+
+    .suggestion-tag-type {
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #4a5568;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .search-chips-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .search-chip {
+      background: #e3f2fd;
+      color: #2874f0;
+      border: 1px solid #2874f0;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .chip-remove {
+      cursor: pointer;
+      font-size: 12px;
+      color: #e74c3c;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #718096;
+      font-weight: bold;
+      z-index: 10;
+    }
+
+    /* 🏷️ Live Vacant Breakdown Tag */
+    .b-vacant-summary-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin: 6px 0 3px 0;
+      width: fit-content;
+      max-width: 100%;
+      flex-wrap: wrap;
+      line-height: 1.3;
+    }
+    .b-vacant-summary-tag .b-vacant-dot {
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .b-vacant-summary-tag .b-vacant-sep {
+      color: #6ee7b7;
+      margin: 0 4px;
+      font-weight: 700;
+    }
+    .b-vacant-summary-tag.is-empty {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #64748b;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="homePage">
+
+  <div class="header">
+    <div class="logo-row">
+      <div class="box logo-box">MyPGHub</div>
+      <div class="header-right-controls">
+        <select id="headerLangSelect" class="lang-select-compact" data-lang-selector aria-label="Select Language" onchange="window.setAppLanguage(this.value)"></select>
+        <div class="nav-links">
+          <div onclick="window.resetFavoritesView()" style="cursor: pointer;" data-i18n="nav_home">Home</div>
+          <div id="accountBtn" class="action-box" onclick="window.handleAccountClick()" data-i18n="nav_account">Account</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-row">
+      <div class="box search-box search-box-container" style="position: relative;">
+        <!-- FIXED: Added Event Listeners on Input -->
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search house, area, pincode, boys..." 
+          data-i18n="search_placeholder"
+          autocomplete="off"
+          oninput="window.handleSearchInput(event)" 
+          onkeydown="window.handleSearchInput(event)"
+        >
+        
+        <span id="clearSearchBtn" class="clear-search-btn" style="display: none;" onclick="window.clearSearchInput()">✕</span>
+        <div id="suggestionsDropdown" class="suggestions-dropdown" style="display: none;"></div>
+        <div id="searchChipsContainer" class="search-chips-wrapper"></div>
+      </div>
+
+      <button type="button" id="nearMeBtn" class="near-me-btn" onclick="window.toggleNearMeFilter()" title="Show properties near your current location">
+        📍 <span data-i18n="near_me">Near Me</span>
+      </button>
+
+      <div id="loginText" class="action-box" onclick="window.handleLoginClick()" data-i18n="login">Login</div>
+      <div id="userNumberDisplay" class="action-box" style="display: none; font-weight: bold; color: #2874f0;"></div>
+
+      <!-- CLICKABLE TOP RIGHT FAVORITE BUTTON -->
+      <div id="topFavBtn" class="box action-box fav-header-btn" onclick="window.showFavoriteRooms()">
+        ❤️ <span id="favCount" style="font-weight: bold; color: #e74c3c; font-size: 13px;">(0)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📍 LOCATION QUICK PICKER MODAL -->
+  <div id="locationPickerModal" class="location-picker-modal" style="display: none;">
+    <div class="location-modal-backdrop" onclick="window.closeLocationPicker()"></div>
+    <div class="location-modal-card">
+      <div class="location-modal-header">
+        <button type="button" class="app-back-btn" onclick="window.closeLocationPicker()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button>
+        <div class="location-modal-title">
+          <span style="font-size: 20px;">📍</span>
+          <div>
+            <h3 style="margin: 0; font-size: 16px; color: #1e293b;" data-i18n="loc_modal_title">Select Location / Area</h3>
+            <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;" data-i18n="loc_modal_subtitle">Find verified PGs & flats in your preferred locality</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="location-modal-search">
+        <input 
+          type="text" 
+          id="locationSearchInput" 
+          placeholder="Search area, city, or landmark (Press Enter)..." 
+          data-i18n="loc_search_placeholder"
+          oninput="window.filterLocationChips(this.value)"
+          onkeydown="if(event.key === 'Enter') { event.preventDefault(); window.submitLocationSearch(this.value); }"
+        >
+      </div>
+
+      <div class="location-modal-body">
+        <div class="location-gps-option" onclick="window.useDeviceGpsLocation()">
+          <span class="gps-icon">🎯</span>
+          <div>
+            <strong style="color: #1e40af; font-size: 13.5px;" data-i18n="loc_use_gps">Use Current Device Location (GPS)</strong>
+            <small style="display: block; color: #64748b; font-size: 11.5px;" data-i18n="loc_gps_desc">Detect nearby properties using device GPS</small>
+          </div>
+        </div>
+
+        <div class="location-section-title">🏙️ <span data-i18n="loc_available_cities">Available Cities & Localities</span></div>
+        <div id="locationChipsContainer" class="location-chips-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY BUTTONS -->
+  <div class="categories">
+    <div class="cat-btn" data-category="Boys PG" onclick="filterCategory(this)" data-i18n="cat_boys_pg">Boys PG</div>
+    <div class="cat-btn" data-category="Girls PG" onclick="filterCategory(this)" data-i18n="cat_girls_pg">Girls PG</div>
+    <div class="cat-btn" data-category="Living PG" onclick="filterCategory(this)" data-i18n="cat_living_pg">Living PG</div>
+    <div class="cat-btn" data-category="Single Bed" onclick="filterCategory(this)" data-i18n="cat_single_bed">Single Bed</div>
+    <div class="cat-btn" data-category="Double Bed" onclick="filterCategory(this)" data-i18n="cat_double_bed">Double Bed</div>
+    <div class="cat-btn" data-category="1BHK Flat" onclick="filterCategory(this)" data-i18n="cat_1bhk_flat">1BHK Flat</div>
+    <div class="cat-btn" data-category="2BHK Flat" onclick="filterCategory(this)" data-i18n="cat_2bhk_flat">2BHK Flat</div>
+    <div class="cat-btn" data-category="3BHK Flat" onclick="filterCategory(this)" data-i18n="cat_3bhk_flat">3BHK Flat</div>
+  </div>
+
+  <div id="nearMeStatusBanner" class="near-me-status-banner" style="display: none;"></div>
+
+  <div class="grid" id="roomList"></div>
+  <div id="roomListSentinel" class="infinite-scroll-sentinel" aria-live="polite"></div>
+
+</div>
+
+<div id="detailPage" style="display: none;">
+  <div class="app-detail-top-bar"><button type="button" class="app-back-btn" onclick="window.goBack()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button></div>
+
+  <div class="detail-layout">
+    <div class="left-side">
+      <div id="propertySlider" class="slider-container">
+        <div id="sliderTrack" class="slider-track">
+          <img id="detMainImage" class="slide active" src="https://via.placeholder.com/400x300?text=Loading+Image...">
+        </div>
+
+        <button id="sliderPrevBtn" class="slider-btn prev">❮</button>
+        <button id="sliderNextBtn" class="slider-btn next">❯</button>
+      </div>
+      
+      <div id="sliderDotsContainer" class="dots-container"></div>
+      
+      <div class="desktop-boxes-wrapper">
+        <div id="desktop-boxes-row" class="boxes-row-container"></div>
+      </div>
+    </div>
+
+    <div class="right-side">
+      <div class="mobile-boxes-wrapper">
+        <div class="row-gap-space"></div>
+        <div id="mobile-boxes-row" class="boxes-row-container"></div>
+        <div class="row-gap-space"></div>
+      </div>
+
+      <div class="main-price" id="detPrice">₹0/month</div>
+      <div class="top-info" id="detTopInfo">Loading specifications...</div>
+
+      <div class="highlights" id="detHighlights" style="display:none;"></div>
+      <div class="section">
+        <h3 data-i18n="facilities_amenities">Facilities & Amenities</h3>
+        <div id="detDynamicAmenities" class="dynamic-amenities-flex">
+          <span style="color:#888; font-size:13px;" data-i18n="no_amenities_listed">No amenities listed.</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 data-i18n="description">Description</h3>
+        <p id="detDescription" style="color: #555; line-height: 1.5;"></p>
+      </div>
+
+      <div class="section">
+        <h3 data-i18n="room_property_details">Room & Property Details</h3>
+        <p id="detAddress" style="display:none;">📍 Landmark: </p>
+        <p id="detSharing" style="display:none;">👥 Sharing: </p>
+        <div id="detRoomSpecs"></div>
+        
+        <div id="detDynamicDetailsContainer"></div>
+      </div>
+
+      <div class="section" id="detMessSection" style="display:none;">
+        <h3 data-i18n="mess_food_details">Mess & Food Details</h3>
+        <p id="detMessStatus">🍴 Food Facility: </p>
+        <p id="detMessMeals" style="display:none;"></p>
+      </div>
+
+      <div class="section" id="detRulesSection" style="display:none;">
+        <h3 data-i18n="rules_gate_timings">Rules & Gate Timings</h3>
+        <p id="detGateTime">⏰ Gate Closing Time: </p>
+        <div id="detRulesList"></div>
+      </div>
+
+      <div class="more-details" id="moreDetails">
+        <div class="section">
+          <h3 data-i18n="owner_details">Owner Details</h3>
+          <p id="detOwnerName">👤 Name: </p>
+          <p id="detOwnerPhone">📞 Phone: </p>
+        </div>
+      </div>
+
+      <button class="show-btn" onclick="toggleDetails()" data-i18n="show_more">Show More</button>
+
+      <div class="action-buttons">
+        <button class="call-btn" id="detCallBtn">📞 <span data-i18n="call_owner">Call Owner</span></button>
+        <button class="map-btn" id="detMapBtn">📍 <span data-i18n="view_on_map">View on Map</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV WITH WORKING FAVORITE BUTTON -->
+<div class="bottom-nav">
+  <div onclick="window.resetFavoritesView()" style="cursor: pointer;">🏠<br><span data-i18n="nav_home">Home</span></div>
+  <div onclick="window.showFavoriteRooms()" style="cursor: pointer;">❤️<br><span data-i18n="nav_favourite">Favourite</span></div>
+  <a href="add-room.html" style="text-decoration: none; color: inherit;">
+    <div class="nav-item" style="text-align: center; cursor: pointer;">
+      <span class="icon" style="display: block; font-size: 20px;">➕</span>
+      <span style="font-size: 12px; font-weight: bold;" data-i18n="nav_add_room">Add Room</span>
+    </div>
+  </a>
+  <div onclick="window.handleAccountClick()" style="cursor: pointer;">👤<br><span data-i18n="nav_account">Account</span></div>
+</div>
+
+<script type="module" src="firebase.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const targetBox = document.getElementById("detDynamicDetailsContainer");
+    
+    setInterval(() => {
+      if(window.currentSelectedPropertyData && !targetBox.getAttribute("data-populated")) {
+        const data = window.currentSelectedPropertyData;
+        
+        const amGrid = document.getElementById("detDynamicAmenities");
+        if(data.amenities) {
+          amGrid.innerHTML = "";
+          const defaultLabels = {
+            wifi: "📶 WiFi", ac: "❄️ Air Conditioner (AC)", cooler: "🌀 Air Cooler",
+            bed: "🛏️ Wooden Bed", mattress: "💤 Mattress", parking: "🚗 Parking Space",
+            washroom: "🧼 Attached Washroom", balcony: "🌅 Private Balcony"
+          };
+          
+          Object.keys(data.amenities).forEach(key => {
+            if(data.amenities[key] === true && !key.endsWith("_label")) {
+              const displayLabel = defaultLabels[key] || data.amenities[key + "_label"] || key;
+              const span = document.createElement("span");
+              span.className = "dynamic-tag";
+              span.innerText = displayLabel;
+              amGrid.appendChild(span);
+            }
+          });
+          if(amGrid.innerHTML === "") amGrid.innerHTML = "<span style='color:#888;font-size:13px;'>No specific active facility tags.</span>";
+        }
+
+        if(data.customDetailsList && Array.isArray(data.customDetailsList)) {
+          targetBox.innerHTML = "";
+          data.customDetailsList.forEach(row => {
+            if(row.value && row.value.trim() !== "") {
+              const p = document.createElement("p");
+              p.className = "dynamic-row-item";
+              p.innerHTML = `<strong>${row.label}:</strong> ${row.value}`;
+              targetBox.appendChild(p);
+            }
+          });
+        } else {
+          targetBox.innerHTML = `
+            <p class="dynamic-row-item"><strong>📍 Landmark/Address:</strong> ${data.exactAddress || 'N/A'}</p>
+            <p class="dynamic-row-item"><strong>🍴 Food Facility:</strong> ${data.foodFacility || 'Not Available'}</p>
+            <p class="dynamic-row-item"><strong>⏰ Gate Time:</strong> ${data.gateClosingTime || 'No restriction'}</p>
+          `;
+        }
+        
+        targetBox.setAttribute("data-populated", "true");
+      }
+      
+      if(document.getElementById("detailPage").style.display === "none") {
+        targetBox.removeAttribute("data-populated");
+      }
+    }, 500);
+  });
+</script>
+<script src="translations.js"></script>
+<script src="script.js"></script>
+
+<div id="loginModal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="app-modal-top-bar"><button type="button" class="app-back-btn" onclick="window.closeLoginModal()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button></div>
+    <h3 class="modal-title" data-i18n="login_signup">Login / Sign Up</h3>
+    
+    <div id="phoneStage">
+      <p class="modal-subtitle" data-i18n="otp_subtitle">Enter your mobile number to receive OTP</p>
+      <div class="phone-input-row">
+        <input type="text" value="+91" disabled class="country-code">
+        <input type="tel" id="phoneNumber" placeholder="10 Digit Mobile Number" data-i18n="phone_placeholder" class="main-phone-input">
+      </div>
+      <button class="modal-btn send-otp-btn" onclick="window.sendOTPCode()" data-i18n="send_otp">Send OTP</button>
+      <div class="or-divider">─ OR ─</div>
+      <button class="modal-btn google-btn" onclick="window.loginWithGoogle()">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="18" height="18" alt="Google">
+        <span data-i18n="continue_google">Continue with Google</span>
+      </button>
+    </div>
+
+    <div id="otpStage" style="display: none;">
+      <p class="modal-subtitle" data-i18n="enter_otp_subtitle">Enter the 6-digit OTP sent to your phone</p>
+      <input type="text" id="otpCode" placeholder="Enter 6 Digit OTP" data-i18n="otp_input_placeholder" class="otp-input" style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px;">
+      <button class="modal-btn verify-btn" onclick="window.verifyOTP()" style="background: #2874f0; color: #fff; border: none;" data-i18n="verify_login">Verify & Login</button>
+    </div>
+  </div>
+</div>
+
+<div id="recaptcha-container"></div>
+</body>
+</html>

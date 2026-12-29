@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account</title>
+  <link rel="stylesheet" href="shared-back-btn.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f1f3f6;
+    }
+
+    /* HEADER */
+    .header {
+      background: white;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+
+
+    .title {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* PROFILE */
+    .profile-box {
+      background: white;
+      margin: 15px;
+      padding: 20px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .name {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .email {
+      color: gray;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .edit {
+      margin-top: 10px;
+      color: #2874f0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* SECTION */
+    .section {
+      background: white;
+      margin: 15px;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .item {
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    /* BUTTONS */
+    .btn {
+      width: calc(100% - 30px);
+      margin: 15px;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .logout-btn {
+      background: red;
+      color: white;
+    }
+
+    /* MOBILE RESPONSIVE */
+    @media(max-width:768px) {
+      .profile-box {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .profile-img {
+        width: 90px;
+        height: 90px;
+      }
+    }
+
+    /* LANGUAGE POPUP */
+    .language-popup {
+      position: fixed;
+      left: 0;
+      bottom: -100%;
+      width: 100%;
+      height: 75%;
+      background: white;
+      border-radius: 20px 20px 0 0;
+      transition: 0.3s;
+      z-index: 99999;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .language-popup.active {
+      bottom: 0;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .popup-title {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .close-popup {
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .popup-search {
+      padding: 15px;
+    }
+
+    .popup-search input {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #f1f3f6;
+      box-sizing: border-box;
+    }
+
+    .language-list {
+      overflow-y: auto;
+      height: calc(100% - 120px);
+    }
+
+    .language-item {
+      padding: 18px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .language-item:hover {
+      background: #f5f5f5;
+    }
+
+    .language-item.active-lang {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: bold;
+    }
+
+    .account-lang-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-lang-select {
+      background: #f0f5ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      max-width: 170px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <button type="button" class="app-back-btn" onclick="window.goBackSafe()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button>
+    <div class="title" data-i18n="my_account">My Account</div>
+    <div style="width: 72px;"></div>
+  </div>
+
+  <!-- PROFILE SECTION -->
+  <div class="profile-box">
+    <img class="profile-img" id="userPhoto" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%232874f0%22%2F%3E%3Cpath%20d%3D%22M16%2068c4-14%2016-20%2024-20s20%206%2024%2020%22%20fill%3D%22%232874f0%22%2F%3E%3C%2Fsvg%3E" alt="Profile Photo" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=window.DEFAULT_PROFILE_AVATAR;">
+    <div>
+      <div class="name" id="userPhoneDisplay" data-i18n="guest_user">Guest User</div>
+      <div class="email" id="loginStatus" data-i18n="not_logged_in">Not Logged In</div>
+      <div class="edit">✏ <span data-i18n="edit_profile">Edit Profile</span></div>
+    </div>
+  </div>
+
+  <!-- MY ACTIVITY SECTION -->
+  <div class="section">
+    <div class="section-title" data-i18n="my_activity">My Activity</div>
+    <div class="item">❤️ <span data-i18n="favourite_rooms">Favourite Rooms</span></div>
+    <div class="item">🏠 <span data-i18n="shared_rooms">Shared Rooms</span></div>
+    <div class="item">👁 <span data-i18n="followed_rooms">Followed Rooms</span></div>
+    <div class="item account-lang-row" onclick="window.openLanguagePopup()">
+      <span>🌐 <span data-i18n="change_language">Change Language</span></span>
+      <select id="accountLangDropdown" class="account-lang-select" data-lang-selector aria-label="Change Language" onclick="event.stopPropagation()" onchange="window.setAppLanguage(this.value)"></select>
+    </div>
+
+    <!-- Language Popup Box -->
+    <div class="language-popup" id="languagePopup">
+      <div class="popup-header" style="justify-content: flex-start; gap: 12px;">
+        <button type="button" class="app-back-btn" onclick="window.closeLanguagePopup()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button>
+        <div class="popup-title" data-i18n="language_label">Language</div>
+      </div>
+      <div class="popup-search">
+        <input type="text" id="languageSearchInput" placeholder="Search Language" data-i18n="search_language_ph" oninput="window.filterAccountLanguages(this.value)">
+      </div>
+      <div class="language-list" id="accountLanguageList"></div>
+    </div>
+  </div>
+
+  <!-- 🔥 CLEAN DYNAMIC OWNER PANEL (PURANA KACHRA DELETE KAR DIYA HAI) -->
+  <div class="section" id="ownerSection">
+    <div class="section-title" data-i18n="owner_panel">Owner Panel</div>
+    <div id="ownerPanelContent">
+      <p style="color: gray; font-size: 14px; padding: 5px 0;"><span data-i18n="checking_owner_status">Checking owner account status...</span> ⏳</p>
+    </div>
+  </div>
+
+  <!-- SETTINGS SECTION -->
+  <div class="section">
+    <div class="section-title" data-i18n="settings">Settings</div>
+    <div class="item">🔔 <span data-i18n="notifications">Notifications</span></div>
+    <div class="item" onclick="window.toggleSecurity()">🔐 <span data-i18n="privacy_security">Privacy & Security</span></div>
+
+    <div id="securityOptions" style="display:none;">
+      <div class="item">🗑 <span data-i18n="reset_app_data">Reset App Data</span></div>
+    </div>
+
+    <div class="item">📄 <span data-i18n="legal_about">Legal & About</span></div>
+    <div class="item">❓ <span data-i18n="help_support">Help & Support</span></div>
+  </div>
+
+  <!-- LOGOUT BUTTON -->
+  <button class="btn logout-btn" id="logoutBtn" onclick="window.handleLogout()" data-i18n="logout">
+    Logout
+  </button>
+
+  <script src="translations.js"></script>
+  <!-- UI Toggles JavaScript -->
+  <script>
+    window.DEFAULT_PROFILE_AVATAR = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%232874f0%22%2F%3E%3Cpath%20d%3D%22M16%2068c4-14%2016-20%2024-20s20%206%2024%2020%22%20fill%3D%22%232874f0%22%2F%3E%3C%2Fsvg%3E";
+
+    window.goBackSafe = () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "index.html";
+      }
+    };
+
+    window.toggleSecurity = () => {
+      let box = document.getElementById("securityOptions");
+      if (box) {
+        box.style.display = (box.style.display === "block") ? "none" : "block";
+      }
+    };
+
+    window.renderAccountLanguageList = (filterText = "") => {
+      const listEl = document.getElementById("accountLanguageList");
+      if (!listEl || !Array.isArray(window.APP_LANGUAGES)) return;
+
+      const query = String(filterText || "").trim().toLowerCase();
+      const activeLang = typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en";
+      const filtered = window.APP_LANGUAGES.filter((l) => {
+        if (!query) return true;
+        return (
+          l.name.toLowerCase().includes(query) ||
+          l.nativeName.toLowerCase().includes(query) ||
+          l.code.toLowerCase().includes(query)
+        );
+      });
+
+      listEl.innerHTML = "";
+      filtered.forEach((langObj) => {
+        const div = document.createElement("div");
+        const isActive = langObj.code === activeLang;
+        div.className = "language-item" + (isActive ? " active-lang" : "");
+        const label =
+          langObj.nativeName && langObj.nativeName !== langObj.name
+            ? `${langObj.name} — ${langObj.nativeName}`
+            : langObj.name;
+        div.textContent = isActive ? `✓ ${label}` : label;
+        div.onclick = () => window.selectLanguage(langObj.code);
+        listEl.appendChild(div);
+      });
+    };
+
+    window.filterAccountLanguages = (val) => {
+      window.renderAccountLanguageList(val);
+    };
+
+    window.openLanguagePopup = () => {
+      const searchInput = document.getElementById("languageSearchInput");
+      if (searchInput) searchInput.value = "";
+      window.renderAccountLanguageList("");
+      const popup = document.getElementById("languagePopup");
+      if (popup) popup.classList.add("active");
+    };
+
+    window.closeLanguagePopup = () => {
+      const popup = document.getElementById("languagePopup");
+      if (popup) popup.classList.remove("active");
+    };
+
+    window.selectLanguage = (langCode) => {
+      if (typeof window.setAppLanguage === "function") {
+        window.setAppLanguage(langCode);
+      } else {
+        localStorage.setItem("appLang", langCode);
+      }
+      window.renderAccountLanguageList(document.getElementById("languageSearchInput")?.value || "");
+      window.closeLanguagePopup();
+    };
+
+    window.addEventListener("app:languageChanged", () => {
+      window.renderAccountLanguageList(document.getElementById("languageSearchInput")?.value || "");
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      window.renderAccountLanguageList("");
+    });
+  </script>
+
+  <!-- FIREBASE OPERATIONS INTEGRATION -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxP405IU4nljGIF9LzA4WeVLVk2kb8OEU",
+      authDomain: "mypghub-68a0f.firebaseapp.com",
+      projectId: "mypghub-68a0f",
+      storageBucket: "mypghub-68a0f.firebasestorage.app",
+      messagingSenderId: "128487472086",
+      appId: "1:128487472086:web:6e4daabb527b0f2abb4277",
+      measurementId: "G-EV19LWYTZ3"
+    };
+
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isLoggingOut = false;
+
+    async function initAccountAuth() {
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+      } catch (persistErr) {
+        console.warn("Persistence warning:", persistErr);
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        if (isLoggingOut) return;
+
+        const userPhoneDisplay = document.getElementById("userPhoneDisplay");
+        const loginStatus = document.getElementById("loginStatus");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const userPhoto = document.getElementById("userPhoto");
+        const ownerPanelContent = document.getElementById("ownerPanelContent");
+
+        if (user) {
+          // Remove guest data-i18n keys before setting real user details so translations never overwrite profile info
+          if (userPhoneDisplay) {
+            userPhoneDisplay.removeAttribute("data-i18n");
+            userPhoneDisplay.innerText = user.displayName || user.phoneNumber || user.email || "Verified User";
+          }
+          if (loginStatus) {
+            loginStatus.removeAttribute("data-i18n");
+            loginStatus.innerText = user.email || user.phoneNumber || "Verified Mobile User";
+          }
+          if (userPhoto) {
+            userPhoto.src = user.photoURL || window.DEFAULT_PROFILE_AVATAR;
+          }
+          if (logoutBtn) logoutBtn.style.display = "block";
+
+          // 🔥 Firestore Check for dynamic rendering flow
+          if (ownerPanelContent) {
+            try {
+              const ownerDocRef = doc(db, "owners", user.uid);
+              const ownerDocSnap = await getDoc(ownerDocRef);
+
+              if (ownerDocSnap.exists() && ownerDocSnap.data().isOwner === true) {
+                ownerPanelContent.innerHTML = `
+                  <div class="item" onclick="window.location.href='my-bookings.html'" style="display: flex; align-items: center; gap: 10px;">
+                    📁 <strong data-i18n="owner_book_rooms">1. Book Rooms (My Booking)</strong>
+                  </div>
+                  <div class="item" onclick="window.location.href='buildings-list.html'" style="display: flex; align-items: center; gap: 10px;">
+                    🏢 <strong data-i18n="owner_manage_rooms">2. Manage Rooms (Your Buildings)</strong>
+                  </div>
+                  <div class="item" onclick="window.location.href='add-room.html'" style="color: #2874f0; font-weight: bold; display: flex; align-items: center; gap: 10px;">
+                    ➕ <span data-i18n="owner_register_next">Register new Property & Add Your next building</span>
+                  </div>
+                `;
+              } else {
+                ownerPanelContent.innerHTML = `
+                  <div class="item" onclick="window.location.href='add-room.html'" style="color: #2874f0; font-weight: bold; display: flex; align-items: center; gap: 10px;">
+                    ➕ <span data-i18n="owner_add_another">Add another building</span>
+                  </div>
+                `;
+              }
+              if (typeof window.applyAppTranslations === "function") {
+                window.applyAppTranslations();
+              }
+            } catch (err) {
+              console.error("Error reading cloud data:", err);
+              ownerPanelContent.innerHTML = `<p style="color:red; font-size:14px;">Error reading cloud sync status.</p>`;
+            }
+          }
+        } else {
+          if (userPhoneDisplay) userPhoneDisplay.setAttribute("data-i18n", "guest_user");
+          if (loginStatus) loginStatus.setAttribute("data-i18n", "not_logged_in");
+          if (userPhoto) userPhoto.src = window.DEFAULT_PROFILE_AVATAR;
+          if (logoutBtn) logoutBtn.style.display = "none";
+          if (typeof window.applyAppTranslations === "function") {
+            window.applyAppTranslations();
+          }
+          alert("Access Denied! Please login first.");
+          window.location.href = "index.html";
+        }
+      });
+    }
+
+    initAccountAuth();
+
+    window.handleLogout = () => {
+      isLoggingOut = true; 
+      localStorage.removeItem("isOwner");
+      signOut(auth)
+        .then(() => {
+          alert("Logged out successfully!");
+          window.location.href = "index.html";
+        })
+        .catch((error) => {
+          isLoggingOut = false;
+          console.error("Logout Error:", error);
+          alert("Error while logging out: " + error.message);
+        });
+    };
+  </script>
+</body>
+
+</html>

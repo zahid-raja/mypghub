@@ -1,0 +1,345 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Property - MyPGHub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared-back-btn.css">
+  <link rel="stylesheet" href="add-room-style.css">
+  <style>
+    /* Dynamic Multi-Photo Gallery Preview Styles */
+    .preview-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .preview-thumb {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .file-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .upload-label {
+      font-size: 11px;
+      color: #555;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-bar">
+    <button type="button" id="backBtn" class="app-back-btn"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button>
+    <span class="app-title" data-i18n="add_prop_title">MyPGHub Property Registration</span>
+    <select id="addRoomLangSelect" class="app-lang-select" data-lang-selector aria-label="Select Language" onchange="window.setAppLanguage(this.value)"></select>
+  </div>
+  <div class="form-container">
+    
+    <!-- STEP 1: OWNER PROFILE SETUP -->
+    <div id="part1-form" class="form-part active">
+      <h2 class="section-title">👨‍💼 <span data-i18n="step1_title">Step 1: Owner Profile Setup</span></h2>
+      <div class="input-group">
+        <label><span data-i18n="owner_full_name">Owner Full Name</span> <span class="req">*</span></label>
+        <input type="text" id="ownerName" placeholder="Enter your full legal name" data-i18n="owner_name_ph">
+      </div>
+      <div class="input-group">
+        <label><span data-i18n="mobile_number">Mobile Number</span> <span class="req">*</span></label>
+        <input type="tel" id="ownerPhone" maxlength="10" placeholder="Enter 10-digit mobile number" data-i18n="mobile_ph">
+      </div>
+      <div class="input-group">
+        <label><span data-i18n="email_id">Email ID</span> <span class="req">*</span></label>
+        <input type="email" id="ownerEmail" placeholder="example@gmail.com" data-i18n="email_ph">
+      </div>
+      <div class="input-group">
+        <label><span data-i18n="aadhaar_photo">Aadhaar Card Photo</span> <span class="opt" data-i18n="optional_tag">(Optional)</span></label>
+        <input type="file" id="aadhaarPhoto" accept="image/*">
+      </div>
+      <div class="tc-container">
+        <div class="tc-box">
+          <p class="tc-bold" data-i18n="terms_title">Terms & Conditions:</p>
+          <p data-i18n="tc_1">1. All registered property information must be 100% accurate and authentic.</p>
+          <p data-i18n="tc_2">2. Listing unauthorized properties without consent is strictly prohibited; legal liabilities lie completely with the owner.</p>
+          <p data-i18n="tc_3">3. Owners must update availability, rules, and rental pricing promptly on the platform when changes occur.</p>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="tcCheckbox">
+          <label for="tcCheckbox" data-i18n="tc_agree">I have carefully read and I agree to the Terms & Conditions.</label>
+        </div>
+      </div>
+      <button type="button" id="nextBtn" class="btn btn-primary"><span data-i18n="next_step">Next Step</span> ➡️</button>
+    </div>
+
+    <!-- STEP 2: PROPERTY & INVENTORY -->
+    <div id="part2-form" class="form-part">
+      <h2 class="section-title">🏡 <span data-i18n="step2_title">Step 2: Property & Room Inventory</span></h2>
+      <div class="input-group">
+        <label><span data-i18n="prop_name">Property / PG Name</span> <span class="req">*</span></label>
+        <input type="text" id="houseName" placeholder="e.g., Sharma Niwas, Durga PG" data-i18n="prop_name_ph">
+      </div>
+      <div class="input-group">
+        <label><span data-i18n="house_type">House Type</span> <span class="req">*</span></label>
+        <select id="pgType">
+          <option value="" data-i18n="select_category">-- Select Category --</option>
+          <option value="Boys PG" data-i18n="cat_boys_pg">Boys PG 👦</option>
+          <option value="Girls PG" data-i18n="cat_girls_pg">Girls PG 👧</option>
+          <option value="Living PG" data-i18n="house_type_living">Living PG (Family/Both) 👨‍👩‍👧‍👦</option>
+        </select>
+      </div>
+
+      <div class="matrix-box">
+        <label class="matrix-label">🎭 <span data-i18n="select_available_categories">Select Available Categories</span></label>
+        <div class="toggle-buttons-row">
+          <label class="toggle-card" id="cardFlat"><input type="radio" name="propertyCategorySystem" id="chkFlat" value="flat"> <span>🏢 <span data-i18n="flat_system">Flat System</span></span></label>
+          <label class="toggle-card" id="cardRoom"><input type="radio" name="propertyCategorySystem" id="chkRoom" value="room"> <span>🛏️ <span data-i18n="room_system">Room System</span></span></label>
+        </div>
+
+        <div class="two-column-grid">
+          <!-- Flats Selection -->
+          <div id="flatPanel" class="sub-panel">
+            <div class="panel-header-bar">
+              <span class="panel-heading-title">🏢 <span data-i18n="flat_categories_config">Flat Categories Configuration</span></span>
+              <button type="button" class="add-custom-cat-btn" id="btnAddCustomFlat" onclick="window.promptAddCustomCategory('flat')">➕ <span data-i18n="add_custom_category">Add Custom Category</span></button>
+            </div>
+            
+            <!-- Category Navigation Switcher Bar -->
+            <div class="category-nav-bar" id="flatNavTabs"></div>
+
+            <!-- Single Active Tab Configuration Spot -->
+            <div id="flatConfigContainer" class="shared-config-container"></div>
+          </div>
+
+          <!-- Rooms Selection -->
+          <div id="roomPanel" class="sub-panel">
+            <div class="panel-header-bar">
+              <span class="panel-heading-title">🛏️ <span data-i18n="room_categories_config">Room Categories Configuration</span></span>
+              <button type="button" class="add-custom-cat-btn" id="btnAddCustomRoom" onclick="window.promptAddCustomCategory('room')">➕ <span data-i18n="add_custom_category">Add Custom Category</span></button>
+            </div>
+            
+            <!-- Category Navigation Switcher Bar -->
+            <div class="category-nav-bar" id="roomNavTabs"></div>
+
+            <!-- Single Active Tab Configuration Spot -->
+            <div id="roomConfigContainer" class="shared-config-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AMENITIES & RULES MATRIX TABLE -->
+      <div class="amenities-matrix-container">
+        <label class="matrix-label">🛠️ <span data-i18n="amenities_matrix_title">Property Amenities & Rules Matrix</span></label>
+        
+        <div class="both-apply-wrapper">
+          <input type="checkbox" id="applyBothMaster">
+          <label for="applyBothMaster" data-i18n="apply_both_amenities">Apply selected amenities to both Flat and Room categories</label>
+        </div>
+        
+        <div class="matrix-tables-grid">
+          <!-- Set A Table -->
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th data-i18n="amenities_set_a">Amenities (Set A)</th>
+                <th class="center-col" data-i18n="col_flat">Flat</th>
+                <th class="center-col" data-i18n="col_room">Room</th>
+              </tr>
+            </thead>
+            <tbody class="amenities-group-body">
+              <tr data-amenity="WiFi"><td>📶 High-Speed WiFi</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="AC"><td>❄️ Air Conditioner (AC)</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Cooler"><td>🌬️ Air Cooler</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Bed"><td>🛏️ Wooden Bed</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="mattress"><td>🛏️ Mattress</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Parking"><td>🚗 Parking Space</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Bathroom"><td>🚽 Attached Washroom</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Balcony"><td>🌅 Private Balcony</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+            </tbody>
+          </table>
+
+          <!-- Set B Table -->
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th data-i18n="amenities_set_b">Amenities & Rules (Set B)</th>
+                <th class="center-col" data-i18n="col_flat">Flat</th>
+                <th class="center-col" data-i18n="col_room">Room</th>
+              </tr>
+            </thead>
+            <tbody class="amenities-group-body">
+              <tr data-amenity="Furnished"><td>🛋️ Fully Furnished</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Food"><td>🍲 Food / Mess Facility</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Power"><td>⚡ 24/7 Power Backup</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Laundry"><td>🧼 Washing Machine</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Laundry"><td>🛏️ Laundry Service</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="No Smoking"><td>🚭 No Smoking Rule</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="No loud music"><td>🎵 No Loud Music Rule</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+              <tr data-amenity="Gym"><td>🏋️ In-house Gym Access</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="input-group matrix-extra-fields">
+          <label>⏰ <span data-i18n="gate_closing_time">Gate Closing Time Constraint</span> <span class="req">*</span></label>
+          <select id="gateClosingTime">
+            <option value="10:00 PM">10:00 PM</option>
+            <option value="11:00 PM" selected>11:00 PM (Default)</option>
+            <option value="12:00 AM">12:00 AM (Midnight)</option>
+            <option value="Always Open">Always Open (No Restrictions) 🟢</option>
+          </select>
+        </div>
+
+        <!-- MESS & RULES SECTIONS -->
+        <div class="input-group matrix-extra-fields">
+          <label>🍲 <span data-i18n="mess_food_facility">Mess & Food Facility</span></label>
+          <div style="margin: 10px 0; display: flex; gap: 20px;">
+            <label style="cursor: pointer;"><input type="radio" name="foodOpt" id="foodAvailable" value="Yes"> <span data-i18n="available">Available</span> ✅</label>
+            <label style="cursor: pointer;"><input type="radio" name="foodOpt" id="foodNotAvailable" value="No" checked> <span data-i18n="not_available">Not Available</span> ❌</label>
+          </div>
+          
+          <div id="mealsSelectionBox" style="display: none; background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px dashed #ccc; margin-top: 10px;">
+            <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #333;" data-i18n="select_meals">Select Included Meals:</p>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+              <label style="cursor: pointer;"><input type="checkbox" id="chkBreakfast"> 🍳 <span data-i18n="breakfast">Breakfast</span></label>
+              <label style="cursor: pointer;"><input type="checkbox" id="chkLunch"> 🍛 <span data-i18n="lunch">Lunch</span></label>
+              <label style="cursor: pointer;"><input type="checkbox" id="chkDinner"> 🍽️ <span data-i18n="dinner">Dinner</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group matrix-extra-fields" style="margin-top: 15px;">
+          <label>🚫 <span data-i18n="prop_restrictions">Property Restrictions & Rules</span></label>
+          <div style="margin-top: 8px;">
+            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500;">
+              <input type="checkbox" id="chkNoSmoking"> 🚭 <span data-i18n="no_smoking_rule">Strictly No Smoking Allowed in the Premises</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="input-group matrix-extra-fields">
+          <label>📝 <span data-i18n="about_building">About Your Building / Additional Description</span></label>
+          <textarea id="buildingDescription" rows="3" placeholder="Write anything unique about your building structure, nearby locations, or premium benefits..." data-i18n="about_building_ph"></textarea>
+        </div>
+      </div>
+
+      <!-- LOCATION & FOOTER SETUP -->
+      <div class="pincode-grid">
+        <div class="pin-box">
+          <label><span data-i18n="pincode">Pincode</span> <span class="req">*</span></label>
+          <div class="pin-detect-wrapper">
+            <input type="text" id="pincode" maxlength="6" placeholder="Pincode" data-i18n="pincode_ph">
+            <button type="button" id="detectLocationBtn" class="btn-detect-loc" title="Detect Live Location via GPS">
+              <span class="btn-detect-icon">📍</span>
+              <span class="btn-detect-text" data-i18n="detect_live_location">Detect Live Location</span>
+            </button>
+          </div>
+        </div>
+        <div class="city-box">
+          <label><span data-i18n="city_state_info">City & State Info</span> <span class="req">*</span></label>
+          <input type="text" id="cityState" placeholder="Auto-fills from GPS / pincode" data-i18n="city_state_ph" readonly>
+        </div>
+      </div>
+      <div class="input-group">
+        <label><span data-i18n="area_locality">Area / Locality / Suburb</span> <span class="req">*</span></label>
+        <input type="text" id="areaLocality" placeholder="Auto-fills from GPS or enter area (e.g. Kankarbagh, Boring Road, Gomti Nagar)" data-i18n="area_locality_ph">
+      </div>
+      <div class="input-group">
+        <label><span data-i18n="house_gali_landmark">House No. / Gali No. / Landmark</span> <span class="req">*</span></label>
+        <textarea id="manualLandmark" rows="2" placeholder="e.g. Flat 302, Gali No. 4, Opposite Shiv Mandir / Near Metro Pillar 52" data-i18n="house_gali_ph"></textarea>
+      </div>
+      <input type="hidden" id="exactAddress">
+      <input type="hidden" id="detectedLat">
+      <input type="hidden" id="detectedLng">
+      <div class="input-group upload-card">
+        <label>📸 <span data-i18n="main_building_img">Main Building Front Image</span> <span class="req">*</span></label>
+        <p class="upload-note" data-i18n="main_img_note">Main exterior elevation capture (Mandatory field)</p>
+        <input type="file" id="mainBuildingImg" accept="image/*">
+      </div>
+      <button type="button" id="submitBtn" class="btn btn-success">🎉 <span data-i18n="save_complete_btn">Save & Complete Verification</span></button>
+    </div>
+  </div>
+
+  <script>
+  // Dynamic cumulative storage for any standard or custom category images
+  window.propertyImagesStorage = window.propertyImagesStorage || {};
+
+  // Dynamic Multi-Photo Selector and Cumulative Accumulator
+  window.previewImages = async function(input, galleryId) {
+    const gallery = document.getElementById(galleryId);
+    const inputId = input.id;
+    if (!window.propertyImagesStorage[inputId]) window.propertyImagesStorage[inputId] = [];
+    
+    if (input.files && input.files.length > 0) {
+      for (const file of Array.from(input.files)) {
+        let compressedDataUrl = null;
+        if (window.compressPhotoBlob) {
+          try {
+            compressedDataUrl = await window.compressPhotoBlob(file);
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        const itemToSave = compressedDataUrl ? { dataUrl: compressedDataUrl, name: file.name, size: file.size } : file;
+        const isDuplicate = window.propertyImagesStorage[inputId].some(f => (f.name === file.name && f.size === file.size));
+        if (!isDuplicate) {
+          window.propertyImagesStorage[inputId].push(itemToSave);
+        }
+      }
+    }
+
+    renderGalleryUI(inputId, galleryId);
+    input.value = "";
+  };
+
+  // Gallery UI render function
+  function renderGalleryUI(inputId, galleryId) {
+    const gallery = document.getElementById(galleryId);
+    if (!gallery) return;
+    gallery.innerHTML = "";
+
+    window.propertyImagesStorage[inputId].forEach((item, index) => {
+      const dataUrl = (typeof item === 'string') ? item : (item.dataUrl || null);
+      const container = document.createElement("div");
+      container.style.position = "relative";
+      container.style.display = "inline-block";
+      container.style.margin = "4px";
+
+      const img = document.createElement("img");
+      img.className = "preview-thumb";
+
+      const removeBtn = document.createElement("span");
+      removeBtn.innerText = "×";
+      removeBtn.style.cssText = "position:absolute; top:-4px; right:-4px; background:#e53935; color:white; border-radius:50%; width:16px; height:16px; font-size:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:bold;";
+      
+      removeBtn.onclick = function() {
+        window.propertyImagesStorage[inputId].splice(index, 1);
+        renderGalleryUI(inputId, galleryId);
+      };
+
+      if (dataUrl) {
+        img.src = dataUrl;
+        container.appendChild(img);
+        container.appendChild(removeBtn);
+        gallery.appendChild(container);
+      } else {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          img.src = e.target.result;
+          container.appendChild(img);
+          container.appendChild(removeBtn);
+          gallery.appendChild(container);
+        };
+        reader.readAsDataURL(item);
+      }
+    });
+  }
+</script>
+  <script src="translations.js"></script>
+  <script type="module" src="add-room-firebase.js"></script>
+</body>
+</html>

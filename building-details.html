@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Property Editor - PG Hub</title>
+  <link rel="stylesheet" href="shared-back-btn.css">
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f1f3f6; color: #333; }
+    .header { background: white; padding: max(12px, env(safe-area-inset-top, 0px)) 20px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000; }
+    .title { font-size: 18px; font-weight: bold; }
+    .main-layout { max-width: 1200px; margin: 20px auto; padding: 0 15px; display: flex; gap: 20px; }
+    .left-panel { flex: 1.2; overflow: hidden; }
+    .right-panel { flex: 1; background: white; border-radius: 15px; padding: 24px; box-shadow: 0 3px 12px rgba(0,0,0,0.05); height: fit-content; }
+    @media (max-width: 850px) { .main-layout { flex-direction: column; } }
+    
+    /* Premium Full-Width Index Style Image Slider */
+    .slider-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #e9ecef;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .slider-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s ease-in-out;
+    }
+    .slide {
+      min-width: 100%;
+      max-width: 100%;
+      height: 100%;
+      position: relative;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    /* Navigation Arrows (Index Page Style) */
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: background 0.2s;
+    }
+    .slider-arrow:hover { background: rgba(0, 0, 0, 0.8); }
+    .arrow-left { left: 15px; }
+    .arrow-right { right: 15px; }
+
+    /* Slider Dots Indicator */
+    .slider-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 25px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ccc;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .dot.active { background: #2874f0; width: 12px; height: 12px; }
+
+    /* Delete Button on top of current preview image */
+    .image-cut-btn { 
+      position: absolute; 
+      top: 15px; 
+      right: 15px; 
+      background: rgba(229, 57, 53, 0.9); 
+      color: white; 
+      border: none; 
+      width: 32px; 
+      height: 32px; 
+      border-radius: 50%; 
+      font-size: 16px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3); 
+      transition: transform 0.2s; 
+      z-index: 15; 
+    }
+    .image-cut-btn:hover { transform: scale(1.1); background: #c62828; }
+
+    /* Stylized Add Photo Slide Card inside the Track sequence */
+    .add-photo-slide-card {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8faff;
+      color: #2874f0;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 3px dashed #2874f0;
+      border-radius: 20px;
+      box-sizing: border-box;
+      gap: 10px;
+    }
+    .add-photo-slide-card:hover { background: #e3f2fd; }
+    .add-photo-slide-card span { font-size: 40px; }
+    
+    /* Dynamic Tabs Styles */
+    .room-tabs-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .room-tab-btn { background: white; color: #2874f0; border: 1px solid #2874f0; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; text-transform: uppercase; }
+    .room-tab-btn.active { background: #2874f0; color: white; }
+    
+    .editable-field { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 6px 0; border-bottom: 1px dashed #eee; }
+    .edit-pencil { color: #2874f0; cursor: pointer; margin-left: 8px; font-size: 15px; opacity: 0.6; }
+    .edit-pencil:hover { opacity: 1; }
+    .price-text { font-size: 28px; color: #24963e; font-weight: bold; }
+    .sub-info { color: #666; font-size: 14px; margin-top: 5px; margin-bottom: 20px; display: flex; align-items: center; gap: 5px; }
+    .section-title-row { display: flex; align-items: center; justify-content: space-between; margin: 25px 0 12px 0; border-bottom: 2px solid #2874f0; padding-bottom: 6px; }
+    .section-title { font-size: 18px; font-weight: bold; color: #111; }
+    .add-btn { background: #2874f0; color: white; border: none; padding: 6px 12px; font-size: 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .data-text { font-size: 15px; color: #444; line-height: 1.5; }
+    .amenities-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .amenity-tag { padding: 8px 14px; border-radius: 20px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; background: #f1f3f6; color: #444; cursor: pointer; border: 1px solid #ced4da; transition: all 0.2s; user-select: none; }
+    .amenity-tag.active { background: #e3f2fd; color: #2874f0; border-color: #2874f0; }
+    .amenity-tag .cut-btn { color: #e53935; font-weight: bold; font-size: 14px; padding: 0 4px; cursor: pointer; }
+    
+    .fixed-footer { background: white; padding: 15px; position: fixed; bottom: 0; left: 0; width: 100%; box-shadow: 0 -3px 10px rgba(0,0,0,0.1); display: flex; justify-content: center; z-index: 1000; }
+    .save-global-btn { width: 90%; max-width: 500px; background: #24963e; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .status-msg { text-align: center; padding: 50px; font-size: 16px; color: #666; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <button type="button" class="app-back-btn" onclick="window.goBackOneStep()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button>
+    <div class="title">Property Editor Dashboard</div>
+    <div style="width: 50px;"></div>
+  </div>
+
+  <div id="contentWrapper">
+    <div class="status-msg">Fetching dynamic data structures from database... ⏳</div>
+  </div>
+
+  <!-- Hidden native file input element for direct gallery upload -->
+  <input type="file" id="hiddenImageInput" accept="image/*" style="display: none;" onchange="window.handleImageSelection(event)">
+
+  <div class="fixed-footer" id="footerActions" style="display:none;">
+    <button class="save-global-btn" id="saveBtn" onclick="window.saveAllData()">🚀 Push Changes Live</button>
+  </div>
+
+  <script src="translations.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxP405IU4nljGIF9LzA4WeVLVk2kb8OEU",
+      authDomain: "mypghub-68a0f.firebaseapp.com",
+      projectId: "mypghub-68a0f",
+      storageBucket: "mypghub-68a0f.firebasestorage.app",
+      messagingSenderId: "128487472086",
+      appId: "1:128487472086:web:6e4daabb527b0f2abb4277"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const propertyId = urlParams.get('id');
+
+    let propertyData = {};
+    let customDetails = [];
+    let currentSelectedType = ""; 
+    let activePropertyInventory = {};
+    let currentSlideIndex = 0; 
+
+    onAuthStateChanged(auth, async (user) => {
+      if(!user) { window.location.href = "account.html"; return; }
+      if(!propertyId) { document.getElementById("contentWrapper").innerHTML = "<div class='status-msg'>Invalid Property URL!</div>"; return; }
+
+      try {
+        const docRef = doc(db, "pghub_properties", propertyId);
+        const docSnap = await getDoc(docRef);
+
+        if(docSnap.exists()){
+          propertyData = docSnap.data();
+          
+          if(!propertyData.inventory) {
+            propertyData.inventory = { rooms: {}, flats: {} };
+          }
+          
+          buildInventoryTabsMapping();
+
+          customDetails = propertyData.customDetailsList || [
+            { label: "📍 Address", value: propertyData.exactAddress || propertyData.manualAddress || "" },
+            { label: "🍴 Food Facility", value: propertyData.foodDetails?.isAvailable || propertyData.foodFacility || "Not Available" },
+            { label: "⏰ Gate Closing Time", value: propertyData.gateClosingTime || "11:00 PM" }
+          ];
+
+          renderUI();
+        } else {
+          document.getElementById("contentWrapper").innerHTML = "<div class='status-msg'>Property Not Found!</div>";
+        }
+      } catch(err) {
+        document.getElementById("contentWrapper").innerHTML = `<div class='status-msg'>Error: ${err.message}</div>`;
+      }
+    });
+
+    function buildInventoryTabsMapping() {
+      activePropertyInventory = {};
+      const m = propertyData.inventory || {};
+
+      if (m.rooms) {
+        Object.keys(m.rooms).forEach(k => {
+          const item = m.rooms[k];
+          if (item && item.total > 0) {
+            const rawLabel = item.name || (k === 'single' ? 'Single Bed' : k === 'double' ? 'Double Bed' : k === 'triple' ? 'Triple Bed' : k);
+            const label = (/single/i.test(rawLabel) ? 'Single Bed' : /double/i.test(rawLabel) ? 'Double Bed' : /triple/i.test(rawLabel) ? 'Triple Bed' : rawLabel);
+            activePropertyInventory[label] = { data: item, key: "rooms", subKey: k };
+          }
+        });
+      }
+      
+      if (!m.rooms && propertyData.roomPrice) {
+        activePropertyInventory["ROOM/PG"] = { data: { rent: propertyData.roomPrice, vacant: 1, total: 1 }, key: "legacy", subKey: "single" };
+      }
+
+      if (m.flats) {
+        Object.keys(m.flats).forEach(k => {
+          const item = m.flats[k];
+          if (item && item.total > 0) {
+            const rawLabel = item.name || (k === 'bhk1' ? '1BHK Flat' : k === 'bhk2' ? '2BHK Flat' : k === 'bhk3' ? '3BHK Flat' : k);
+            const label = rawLabel.replace(/([1-9])\s*BHK\s*FLAT/i, '$1BHK Flat');
+            activePropertyInventory[label] = { data: item, key: "flats", subKey: k };
+          }
+        });
+      }
+
+      if (Object.keys(activePropertyInventory).length === 0) {
+        const fallbackKey = propertyData.pgType || "Single Bed";
+        propertyData.inventory = { rooms: { single: { rent: propertyData.roomPrice || "4500", vacant: 1, total: 4, images: [] } }, flats: {} };
+        activePropertyInventory[fallbackKey] = { data: propertyData.inventory.rooms.single, key: "rooms", subKey: "single" };
+      }
+
+      if(!currentSelectedType || !activePropertyInventory[currentSelectedType]) {
+        currentSelectedType = Object.keys(activePropertyInventory)[0];
+      }
+    }
+
+    function renderUI() {
+      const wrapper = document.getElementById("contentWrapper");
+      const activeMeta = activePropertyInventory[currentSelectedType] || { data: { rent: "0", vacant: 0, total: 0 } };
+      const configTarget = activeMeta.data;
+
+      wrapper.innerHTML = `
+        <div class="main-layout" style="margin-bottom: 120px;">
+          <div class="left-panel">
+            <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 12px;">📸 Manage Photos for <span style="color:#2874f0;">${currentSelectedType}</span>:</div>
+            
+            <!-- Index Page Style Slider Container -->
+            <div class="slider-container">
+              <button class="slider-arrow arrow-left" onclick="window.moveSlide(-1)">←</button>
+              <div class="slider-track" id="sliderTrack"></div>
+              <button class="slider-arrow arrow-right" onclick="window.moveSlide(1)">→</button>
+            </div>
+            
+            <!-- Dots Indicator -->
+            <div class="slider-dots" id="sliderDots"></div>
+            
+            <div style="margin-top: 15px; font-weight: bold; font-size: 14px; color: #555;">Select Room/Flat Type to Edit:</div>
+            <div class="room-tabs-container" id="roomTabsContainer"></div>
+          </div>
+
+          <div class="right-panel">
+            <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; font-weight: bold; color:#2874f0; margin-bottom: 15px; font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+              <div>Editing Configuration For: <span id="currentEditingBadge">${currentSelectedType}</span></div>
+              <button class="add-btn" style="background:#2874f0; padding: 6px 12px;" onclick="window.addNewInventoryConfiguration()">➕ Add New Type</button>
+            </div>
+
+            <div class="editable-field">
+              <div class="price-text">₹<span id="txtRent">${configTarget.rent || configTarget.expectedRent || "0"}</span>/month</div>
+              <span class="edit-pencil" onclick="window.editDirectField('rent', 'txtRent', 'Enter Rent Amount')">✏️</span>
+            </div>
+
+            <div class="sub-info">
+              <span>🛏️ <span id="txtVacant">${configTarget.vacant ?? 0}</span> Vacant</span>
+              <span class="edit-pencil" onclick="window.editCounter('vacant', 'txtVacant')">✏️</span>
+              &nbsp;|&nbsp;
+              <span>Total: <span id="txtTotal">${configTarget.total ?? 0}</span></span>
+              <span class="edit-pencil" onclick="window.editCounter('total', 'txtTotal')">✏️</span>
+            </div>
+
+            <div class="section-title-row">
+              <span class="section-title">Amenities (Click to Enable/Disable)</span>
+              <button class="add-btn" onclick="window.addCustomAmenity()">➕ Add Custom</button>
+            </div>
+            <div class="amenities-grid" id="amenitiesGrid"></div>
+
+            <div class="section-title-row">
+              <span class="section-title">Description</span>
+            </div>
+            <div class="editable-field">
+              <div class="data-text" id="txtDesc" style="font-style: italic;">"${propertyData.buildingDescription || propertyData.description || "No description provided."}"</div>
+              <span class="edit-pencil" onclick="window.editDirectField('description', 'txtDesc', 'Update Description')">✏️</span>
+            </div>
+
+            <div class="section-title-row">
+              <span class="section-title">Room & Property Details</span>
+              <button class="add-btn" onclick="window.addCustomRow()">➕ Add New Detail Row</button>
+            </div>
+            <div id="specificationsBox"></div>
+          </div>
+        </div>
+      `;
+
+      currentSlideIndex = 0; 
+      renderTabs();
+      updatePremiumSliderUI();
+      renderAmenities();
+      renderSpecifications();
+      document.getElementById("footerActions").style.display = "flex";
+    }
+
+    // Slider track builder with the + Add Photo slide at the end
+    function updatePremiumSliderUI() {
+      const track = document.getElementById("sliderTrack");
+      const dotsContainer = document.getElementById("sliderDots");
+      if(!track || !dotsContainer) return;
+
+      track.innerHTML = "";
+      dotsContainer.innerHTML = "";
+
+      const activeMeta = activePropertyInventory[currentSelectedType];
+      if(!activeMeta || !activeMeta.data) return;
+
+      if(!activeMeta.data.images || !Array.isArray(activeMeta.data.images)) {
+        activeMeta.data.images = [];
+      }
+
+      const imgs = activeMeta.data.images;
+      const totalSlidesCount = imgs.length + 1; // Images + 1 (Add Photo Card)
+
+      if(currentSlideIndex >= totalSlidesCount) currentSlideIndex = totalSlidesCount - 1;
+      if(currentSlideIndex < 0) currentSlideIndex = 0;
+
+      // 1. Populate Existing Photos
+      imgs.forEach((url, index) => {
+        const slideDiv = document.createElement("div");
+        slideDiv.className = "slide";
+        slideDiv.innerHTML = `
+          <img src="${url}" alt="Room Visual Asset">
+          <button class="image-cut-btn" onclick="window.deletePhotoAt(${index}); event.stopPropagation();" title="Delete This Photo">✖</button>
+        `;
+        track.appendChild(slideDiv);
+
+        const dot = document.createElement("div");
+        dot.className = `dot ${index === currentSlideIndex ? 'active' : ''}`;
+        dot.onclick = () => {
+          currentSlideIndex = index;
+          applyTrackShift();
+        };
+        dotsContainer.appendChild(dot);
+      });
+
+      // 2. Append Add Photo Card directly as the final slide
+      const addCardSlide = document.createElement("div");
+      addCardSlide.className = "slide";
+      addCardSlide.innerHTML = `
+        <div class="add-photo-slide-card" onclick="window.openFileSelector()">
+          <span>➕</span>
+          <div>Add Photo</div>
+        </div>
+      `;
+      track.appendChild(addCardSlide);
+
+      // Dot for the Add Photo card slide
+      const addCardDot = document.createElement("div");
+      addCardDot.className = `dot ${currentSlideIndex === imgs.length ? 'active' : ''}`;
+      addCardDot.onclick = () => {
+        currentSlideIndex = imgs.length;
+        applyTrackShift();
+      };
+      dotsContainer.appendChild(addCardDot);
+
+      applyTrackShift();
+    }
+
+    function applyTrackShift() {
+      const track = document.getElementById("sliderTrack");
+      if(track) {
+        track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      }
+      
+      const dots = document.querySelectorAll(".slider-dots .dot");
+      dots.forEach((d, idx) => {
+        if(idx === currentSlideIndex) d.classList.add("active");
+        else d.classList.remove("active");
+      });
+    }
+
+    window.moveSlide = (direction) => {
+      const activeMeta = activePropertyInventory[currentSelectedType];
+      if(!activeMeta || !activeMeta.data || !activeMeta.data.images) return;
+      const totalSlidesCount = activeMeta.data.images.length + 1; 
+      if(totalSlidesCount <= 1) return;
+
+      currentSlideIndex += direction;
+      if(currentSlideIndex >= totalSlidesCount) currentSlideIndex = 0;
+      if(currentSlideIndex < 0) currentSlideIndex = totalSlidesCount - 1;
+
+      applyTrackShift();
+    };
+
+    // Directly open native gallery/file selector
+    window.openFileSelector = () => {
+      document.getElementById("hiddenImageInput").click();
+    };
+
+    // Handle local image file loading and push to slider array
+    window.handleImageSelection = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64Url = e.target.result;
+        const activeMeta = activePropertyInventory[currentSelectedType];
+        if(!activeMeta.data.images) activeMeta.data.images = [];
+        
+        activeMeta.data.images.push(base64Url);
+        
+        // Take focus directly to the newly uploaded picture slide
+        currentSlideIndex = activeMeta.data.images.length - 1;
+        updatePremiumSliderUI();
+        
+        event.target.value = "";
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.deletePhotoAt = (index) => {
+      if(confirm("Kya aap is slide photo ko hatana chahte hain?")) {
+        const activeMeta = activePropertyInventory[currentSelectedType];
+        activeMeta.data.images.splice(index, 1);
+        if(currentSlideIndex > 0) currentSlideIndex--;
+        updatePremiumSliderUI();
+      }
+    };
+
+    function renderTabs() {
+      const container = document.getElementById("roomTabsContainer");
+      container.innerHTML = "";
+      
+      Object.keys(activePropertyInventory).forEach(type => {
+        const btn = document.createElement("button");
+        btn.className = `room-tab-btn ${type === currentSelectedType ? 'active' : ''}`;
+        btn.innerText = type;
+        btn.onclick = () => {
+          currentSelectedType = type;
+          renderUI();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    window.addNewInventoryConfiguration = () => {
+      const name = prompt("Enter configuration exact match (e.g. Single Bed, Double Bed, Triple Bed, 1BHK Flat, 2BHK Flat, 3BHK Flat):");
+      if(name && name.trim() !== "") {
+        const trimmedName = name.trim();
+        const upperName = trimmedName.toUpperCase();
+        const normalizedDisplay = /single/i.test(trimmedName) ? 'Single Bed' : /double/i.test(trimmedName) ? 'Double Bed' : /triple/i.test(trimmedName) ? 'Triple Bed' : trimmedName.replace(/([1-9])\s*BHK(?:\s*FLAT)?/i, '$1BHK Flat');
+        if(activePropertyInventory[normalizedDisplay] || activePropertyInventory[upperName]) {
+          alert("Yeh combination database type me already linked hai!");
+          return;
+        }
+
+        let key = "rooms", subKey = "single";
+        if (upperName.includes("FLAT")) {
+          key = "flats";
+          subKey = upperName.includes("1") ? "bhk1" : upperName.includes("2") ? "bhk2" : "bhk3";
+        } else {
+          subKey = upperName.includes("SINGLE") ? "single" : upperName.includes("DOUBLE") ? "double" : "triple";
+        }
+
+        if(!propertyData.inventory[key]) propertyData.inventory[key] = {};
+        propertyData.inventory[key][subKey] = { rent: "5000", vacant: 1, total: 4, images: [] };
+        
+        currentSelectedType = normalizedDisplay;
+        buildInventoryTabsMapping();
+        renderUI();
+      }
+    };
+
+    function renderAmenities() {
+      const grid = document.getElementById("amenitiesGrid");
+      grid.innerHTML = "";
+      if (!propertyData.amenities) propertyData.amenities = {};
+
+      const defaultLabels = {
+        wifi: "📶 WiFi", ac: "❄️ Air Conditioner (AC)", cooler: "🌀 Air Cooler",
+        bed: "🛏️ Wooden Bed", mattress: "💤 Mattress", parking: "🚗 Parking Space",
+        washroom: "🧼 Attached Washroom", balcony: "🌅 Private Balcony"
+      };
+
+      const allKeys = Array.from(new Set([...Object.keys(defaultLabels), ...Object.keys(propertyData.amenities)]));
+      allKeys.forEach(key => {
+        if (key.endsWith("_label")) return;
+        const isActive = propertyData.amenities[key] === true || typeof propertyData.amenities[key] === 'string';
+        const displayLabel = defaultLabels[key] || propertyData.amenities[key + "_label"] || key;
+        
+        const tag = document.createElement("div");
+        tag.className = `amenity-tag ${isActive ? 'active' : ''}`;
+        tag.innerHTML = `<span class="tag-label-text">${displayLabel}</span><span class="cut-btn">×</span>`;
+        
+        tag.onclick = (e) => {
+          if (e.target.classList.contains('cut-btn')) return;
+          propertyData.amenities[key] = !isActive;
+          tag.className = `amenity-tag ${!isActive ? 'active' : ''}`;
+        };
+
+        tag.querySelector(".cut-btn").onclick = (e) => {
+          e.stopPropagation();
+          if (confirm(`Remove "${displayLabel}" permanently?`)) {
+            delete propertyData.amenities[key];
+            delete propertyData.amenities[key + "_label"];
+            tag.remove();
+          }
+        };
+        grid.appendChild(tag);
+      });
+    }
+
+    window.addCustomAmenity = () => {
+      const name = prompt("Enter custom amenity name (e.g. Chair, Geyser):");
+      if(name && name.trim() !== "") {
+        const cleanKey = "custom_" + Date.now();
+        if (!propertyData.amenities) propertyData.amenities = {};
+        propertyData.amenities[cleanKey] = true; 
+        propertyData.amenities[cleanKey + "_label"] = name.trim(); 
+        renderAmenities();
+      }
+    };
+
+    function renderSpecifications() {
+      const container = document.getElementById("specificationsBox");
+      container.innerHTML = "";
+      customDetails.forEach((row, idx) => {
+        const div = document.createElement("div");
+        div.className = "editable-field";
+        div.innerHTML = `
+          <div class="data-text">📍 <strong>${row.label}:</strong> <span>${row.value}</span></div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="edit-pencil" onclick="window.editRowValue(${idx})">✏️</span>
+            <span class="delete-trash" onclick="window.deleteRow(${idx})" style="color:#e53935; cursor:pointer;">🗑️</span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.editRowValue = (idx) => {
+      const res = prompt(`Update value for ${customDetails[idx].label}:`, customDetails[idx].value);
+      if(res !== null) {
+        customDetails[idx].value = res.trim();
+        renderSpecifications();
+      }
+    };
+
+    window.deleteRow = (idx) => {
+      customDetails.splice(idx, 1);
+      renderSpecifications();
+    };
+
+    window.addCustomRow = () => {
+      const label = prompt("Enter detail label (e.g. Landmark, Food Facility, Gate Time):");
+      if(label && label.trim() !== "") {
+        const val = prompt(`Enter value for ${label}:`);
+        customDetails.push({ label: label.trim(), value: val ? val.trim() : "" });
+        renderSpecifications();
+      }
+    };
+
+    window.editDirectField = (key, elId, msg) => {
+      if(key === 'rent') {
+        const activeMeta = activePropertyInventory[currentSelectedType];
+        const res = prompt(msg, activeMeta.data.rent);
+        if(res && res.trim() !== "") {
+          activeMeta.data.rent = res.trim();
+          document.getElementById(elId).innerText = res.trim();
+        }
+      } else {
+        const current = document.getElementById(elId).innerText.replace(/"/g, "");
+        const res = prompt(msg, current);
+        if(res && res.trim() !== "") {
+          propertyData.buildingDescription = res.trim();
+          propertyData.description = res.trim();
+          document.getElementById(elId).innerText = `"${res.trim()}"`;
+        }
+      }
+    };
+
+    window.editCounter = (key, elId) => {
+      const activeMeta = activePropertyInventory[currentSelectedType];
+      const res = prompt("Enter counts value:", activeMeta.data[key]);
+      if(res && res.trim() !== "") {
+        const num = parseInt(res.trim()) || 0;
+        activeMeta.data[key] = num;
+        document.getElementById(elId).innerText = num;
+      }
+    };
+
+    async function saveAllData() {
+      const btn = document.getElementById("saveBtn");
+      btn.innerText = "Pushing changes to database... ⏳";
+      btn.disabled = true;
+
+      try {
+        const docRef = doc(db, "pghub_properties", propertyId);
+        propertyData.customDetailsList = customDetails;
+        
+        customDetails.forEach(row => {
+          const lowerLabel = row.label.toLowerCase();
+          if(lowerLabel.includes("address") || lowerLabel.includes("landmark")) {
+            propertyData.exactAddress = row.value;
+            propertyData.manualAddress = row.value;
+          }
+          if(lowerLabel.includes("food") || lowerLabel.includes("mess")) {
+            if(!propertyData.foodDetails) propertyData.foodDetails = {};
+            propertyData.foodFacility = row.value;
+          }
+          if(lowerLabel.includes("time") || lowerLabel.includes("gate")) {
+            propertyData.gateClosingTime = row.value;
+          }
+        });
+
+        // 🌟 100% ROOT FIX: Pure structure reconstruction to fully disconnect references
+        const compiledInventory = { rooms: {}, flats: {} };
+        let rootPrice = "N/A";
+        let allCombinedPhotos = [];
+
+        // Rebuilding Clean Rooms Objects
+        if(propertyData.inventory && propertyData.inventory.rooms) {
+          const r = propertyData.inventory.rooms;
+          Object.keys(r).forEach(subKey => {
+            if(r[subKey]) {
+              compiledInventory.rooms[subKey] = {
+                name: (/single/i.test(r[subKey].name || '') ? 'Single Bed' : /double/i.test(r[subKey].name || '') ? 'Double Bed' : /triple/i.test(r[subKey].name || '') ? 'Triple Bed' : (r[subKey].name || (subKey === 'single' ? 'Single Bed' : subKey === 'double' ? 'Double Bed' : subKey === 'triple' ? 'Triple Bed' : subKey))),
+                rent: String(r[subKey].rent || r[subKey].expectedRent || "0"),
+                vacant: Number(r[subKey].vacant ?? 0),
+                total: Number(r[subKey].total ?? 0),
+                maxCapacity: Number(r[subKey].maxCapacity || (subKey === 'single' ? 1 : subKey === 'double' ? 2 : subKey === 'triple' ? 3 : 2)),
+                images: Array.isArray(r[subKey].images) ? [...r[subKey].images] : [],
+                active: true,
+                isCustom: !!r[subKey].isCustom
+              };
+              if(rootPrice === "N/A") rootPrice = compiledInventory.rooms[subKey].rent;
+              allCombinedPhotos = allCombinedPhotos.concat(compiledInventory.rooms[subKey].images);
+            }
+          });
+        }
+
+        // Rebuilding Clean Flats Objects
+        if(propertyData.inventory && propertyData.inventory.flats) {
+          const f = propertyData.inventory.flats;
+          Object.keys(f).forEach(subKey => {
+            if(f[subKey]) {
+              compiledInventory.flats[subKey] = {
+                name: (f[subKey].name ? f[subKey].name.replace(/([1-9])\s*BHK\s*FLAT/i, '$1BHK Flat') : (subKey === 'bhk1' ? '1BHK Flat' : subKey === 'bhk2' ? '2BHK Flat' : subKey === 'bhk3' ? '3BHK Flat' : subKey)),
+                rent: String(f[subKey].rent || f[subKey].expectedRent || "0"),
+                vacant: Number(f[subKey].vacant ?? 0),
+                total: Number(f[subKey].total ?? 0),
+                maxCapacity: Number(f[subKey].maxCapacity || (subKey === 'bhk1' ? 2 : subKey === 'bhk2' ? 4 : subKey === 'bhk3' ? 6 : 4)),
+                images: Array.isArray(f[subKey].images) ? [...f[subKey].images] : [],
+                active: true,
+                isCustom: !!f[subKey].isCustom
+              };
+              if(rootPrice === "N/A") rootPrice = compiledInventory.flats[subKey].rent;
+              allCombinedPhotos = allCombinedPhotos.concat(compiledInventory.flats[subKey].images);
+            }
+          });
+        }
+
+        // Overwriting the complex structure with clean reconstructed fields
+        propertyData.inventory = compiledInventory;
+        propertyData.roomPrice = rootPrice;
+        
+        if(allCombinedPhotos.length > 0) {
+          propertyData.allPhotos = allCombinedPhotos;
+          propertyData.mainPhotoUrl = allCombinedPhotos[0];
+        }
+
+        // Final serialization fallback check
+        const serializedCleanData = JSON.parse(JSON.stringify(propertyData));
+
+        await updateDoc(docRef, serializedCleanData);
+        alert("🎉 Configurations and new slide photos pushed successfully!");
+        window.location.reload();
+      } catch(err) {
+        alert("Save Failed: " + err.message);
+        btn.disabled = false;
+        btn.innerText = "🚀 Push Changes Live";
+      }
+    }
+    window.saveAllData = saveAllData;
+
+    window.goBackOneStep = () => {
+      if (window.history.length > 1) {
+        window.history.back(); 
+      } else {
+        window.location.href = "index.html"; 
+      }
+    };
+  </script>
+</body>
+</html>

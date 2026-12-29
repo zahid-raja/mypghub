@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language</title>
+  <link rel="stylesheet" href="shared-back-btn.css">
+
+  <style>
+  body{
+    margin:0;
+    font-family:Arial;
+    background:#f1f3f6;
+  }
+
+  .header{
+    background:white;
+    padding:max(12px, env(safe-area-inset-top, 0px)) 15px 12px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    box-shadow:0 1px 5px rgba(0,0,0,0.1);
+  }
+
+  .title{
+    font-size:20px;
+    font-weight:bold;
+  }
+
+  .search-box{
+    margin:15px;
+  }
+
+  .search-box input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    box-sizing:border-box;
+    font-size:15px;
+  }
+
+  .language-list{
+    margin:15px;
+    background:white;
+    border-radius:15px;
+    padding:10px;
+  }
+
+  .language-item{
+    padding:15px;
+    border-bottom:1px solid #eee;
+    cursor:pointer;
+    font-size:16px;
+  }
+
+  .language-item:last-child{
+    border-bottom:none;
+  }
+
+  .language-item:hover{
+    background:#f5f5f5;
+  }
+
+  .language-item.active-lang{
+    background:#eff6ff;
+    color:#1d4ed8;
+    font-weight:bold;
+  }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <button type="button" class="app-back-btn" onclick="window.history.length > 1 ? window.history.back() : (window.location.href = 'index.html')">
+    <span class="app-back-icon">←</span> <span data-i18n="back">Back</span>
+  </button>
+  <div class="title" data-i18n="change_language">
+    Change Language
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-box">
+  <input type="text" id="langPageSearch" placeholder="Search Language" data-i18n="search_language_ph" oninput="renderLangList(this.value)">
+</div>
+
+<!-- LANGUAGE LIST -->
+<div class="language-list" id="langPageList"></div>
+
+<script src="translations.js"></script>
+<script>
+  function renderLangList(query) {
+    const listEl = document.getElementById("langPageList");
+    if (!listEl || !Array.isArray(window.APP_LANGUAGES)) return;
+
+    const q = String(query || "").trim().toLowerCase();
+    const active = typeof window.getAppLanguage === "function" ? window.getAppLanguage() : "en";
+    const items = window.APP_LANGUAGES.filter((l) => {
+      if (!q) return true;
+      return l.name.toLowerCase().includes(q) || l.nativeName.toLowerCase().includes(q) || l.code.toLowerCase().includes(q);
+    });
+
+    listEl.innerHTML = "";
+    items.forEach((langObj) => {
+      const div = document.createElement("div");
+      const isActive = langObj.code === active;
+      div.className = "language-item" + (isActive ? " active-lang" : "");
+      const label = langObj.nativeName && langObj.nativeName !== langObj.name
+        ? `${langObj.name} — ${langObj.nativeName}`
+        : langObj.name;
+      div.textContent = isActive ? `✓ ${label}` : label;
+      div.onclick = () => {
+        window.setAppLanguage(langObj.code);
+        renderLangList(document.getElementById("langPageSearch")?.value || "");
+      };
+      listEl.appendChild(div);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderLangList("");
+  });
+</script>
+
+</body>
+</html>
