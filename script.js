@@ -3,9 +3,9 @@
 // ==========================================
 
 window.allFetchedRooms = {};
-window.activeSelectedCategory = null; 
-window.activeSearchQuery = "";        
-window.activeSearchTags = [];         
+window.activeSelectedCategory = null;
+window.activeSearchQuery = "";
+window.activeSearchTags = [];
 window.isNearMeActive = false;
 window.userCurrentLocation = null;
 window.activeManualLocation = null;
@@ -16,14 +16,15 @@ window.handleRoomClick = ((e, targetCategory = null) => { window.loadRoomDetailP
 
 // ==========================================
 // 📍 1.5 MANUAL LOCATION DATA EXTRACTOR & ENGINE
-// ==========================================// ==========================================
+// ==========================================
+// ==========================================
 // 📍 1.5 MANUAL LOCATION DATA EXTRACTOR & ENGINE
 // ==========================================
 
 const KNOWN_AREAS_PATNA = [
-  "Boring Road", "Boring Canal Road", "Kankarbagh", "Bailey Road", "Raja Bazar", 
+  "Boring Road", "Boring Canal Road", "Kankarbagh", "Bailey Road", "Raja Bazar",
   "Danapur", "Rajendra Nagar", "Anisabad", "Saguna More", "Patliputra",
-  "Fraser Road", "Exhibition Road", "Ashok Rajpath", "Gola Road", "Kurji", 
+  "Fraser Road", "Exhibition Road", "Ashok Rajpath", "Gola Road", "Kurji",
   "Digha", "Gardanibagh", "Kumhrar", "Khagaul", "Phulwari Sharif", "Bihta",
   "Dak Bungalow", "Gandhi Maidan", "Kidwaipuri", "SK Puri", "Shastri Nagar",
   "Lodipur", "Mithapur", "Jakkanpur", "Chitragupta Nagar", "Hanuman Nagar",
@@ -31,7 +32,7 @@ const KNOWN_AREAS_PATNA = [
 ];
 
 const KNOWN_CITIES = [
-  "Patna", "Bihta", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga", 
+  "Patna", "Bihta", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga",
   "Purnia", "Arrah", "Begusarai", "Delhi", "Bengaluru", "Kolkata"
 ];
 
@@ -223,20 +224,9 @@ function parseValidLatLng(rawLat, rawLng) {
 function getPropertyCoordinates(item) {
   if (!item) return null;
   const b = (item.building && typeof item.building === "object") ? item.building : {};
-  const direct = parseValidLatLng(
-    item.lat ?? item.latitude ?? item._latitude ?? b.lat ?? b.latitude ?? b._latitude,
-    item.lng ?? item.longitude ?? item._longitude ?? b.lng ?? b.longitude ?? b._longitude
-  );
-  if (direct) return direct;
-
-  const loc = item.location || b.location;
-  if (loc && typeof loc === "object") {
-    return parseValidLatLng(
-      loc.lat ?? loc.latitude ?? loc._latitude,
-      loc.lng ?? loc.longitude ?? loc._longitude
-    );
-  }
-  return null;
+  const rawLat = item.lat ?? item.latitude ?? item.location?.lat ?? item.location?.latitude ?? item.location?._latitude ?? b.lat ?? b.latitude ?? b.location?.lat ?? b.location?.latitude ?? b.location?._latitude;
+  const rawLng = item.lng ?? item.longitude ?? item.location?.lng ?? item.location?.longitude ?? item.location?._longitude ?? b.lng ?? b.longitude ?? b.location?.lng ?? b.location?.longitude ?? b.location?._longitude;
+  return parseValidLatLng(rawLat, rawLng);
 }
 
 function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
@@ -244,14 +234,14 @@ function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
   const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
 
 // 📍 Location Modal Controllers
-window.openLocationPicker = function() {
+window.openLocationPicker = function () {
   const modal = document.getElementById("locationPickerModal");
   if (!modal) return;
 
@@ -263,12 +253,12 @@ window.openLocationPicker = function() {
   if (searchInput) searchInput.focus();
 };
 
-window.closeLocationPicker = function() {
+window.closeLocationPicker = function () {
   const modal = document.getElementById("locationPickerModal");
   if (modal) modal.style.display = "none";
 };
 
-window.buildLocationChips = function() {
+window.buildLocationChips = function () {
   const container = document.getElementById("locationChipsContainer");
   if (!container) return;
 
@@ -323,7 +313,7 @@ window.buildLocationChips = function() {
   window.renderLocationChips(chips);
 };
 
-window.renderLocationChips = function(chipsList, customQuery) {
+window.renderLocationChips = function (chipsList, customQuery) {
   const container = document.getElementById("locationChipsContainer");
   if (!container) return;
 
@@ -374,7 +364,7 @@ window.renderLocationChips = function(chipsList, customQuery) {
   container.innerHTML = html;
 };
 
-window.filterLocationChips = function(query) {
+window.filterLocationChips = function (query) {
   const q = (query || "").toLowerCase().trim();
   if (!q) {
     window.renderLocationChips(window.availableLocationChips);
@@ -386,13 +376,13 @@ window.filterLocationChips = function(query) {
   window.renderLocationChips(filtered, query);
 };
 
-window.submitLocationSearch = function(query) {
+window.submitLocationSearch = function (query) {
   const q = (query || "").trim();
   if (!q) return;
   window.selectManualLocation(q, "Manual Search");
 };
 
-window.selectManualLocation = function(locName, locType) {
+window.selectManualLocation = function (locName, locType) {
   if (!locName || !locName.trim()) return;
   window.activeManualLocation = locName.trim();
   window.activeManualLocationType = locType || "Manual";
@@ -404,7 +394,7 @@ window.selectManualLocation = function(locName, locType) {
   executeGlobalFilter();
 };
 
-window.resetNearMeFilter = function() {
+window.resetNearMeFilter = function () {
   window.activeManualLocation = null;
   window.activeManualLocationType = null;
   window.isNearMeActive = false;
@@ -420,7 +410,7 @@ window.resetNearMeFilter = function() {
   executeGlobalFilter();
 };
 
-window.toggleNearMeFilter = function() {
+window.toggleNearMeFilter = function () {
   if (window.isNearMeActive && window.userCurrentLocation) {
     window.resetNearMeFilter();
     return;
@@ -428,7 +418,7 @@ window.toggleNearMeFilter = function() {
   window.useDeviceGpsLocation();
 };
 
-window.useDeviceGpsLocation = function() {
+window.useDeviceGpsLocation = function () {
   const btn = document.getElementById("nearMeBtn");
   window.closeLocationPicker();
 
@@ -444,7 +434,7 @@ window.useDeviceGpsLocation = function() {
   }
 
   navigator.geolocation.getCurrentPosition(
-    function(position) {
+    function (position) {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
@@ -456,7 +446,7 @@ window.useDeviceGpsLocation = function() {
       updateNearMeButtonUI();
       executeGlobalFilter();
     },
-    function(error) {
+    function (error) {
       if (btn) {
         btn.classList.remove("loading");
         updateNearMeButtonUI();
@@ -662,7 +652,7 @@ function applyNearMeFilter(rooms, userLoc) {
 // ==========================================
 // 🏷️ 2. CATEGORY BUTTON CLICK SYSTEM
 // ==========================================
-window.filterCategory = function(buttonElem) {
+window.filterCategory = function (buttonElem) {
   if (window.isShowingFavoritesOnly) {
     window.isShowingFavoritesOnly = false;
     const favHeader = document.getElementById("favViewHeader");
@@ -717,7 +707,7 @@ function applyCategoryFilter(roomsList, selectedCat) {
 // ==========================================
 // 🔍 3. ADVANCED SEARCH, CHIPS & SUGGESTION SYSTEM
 // ==========================================
-window.handleSearchInput = function(event) {
+window.handleSearchInput = function (event) {
   const query = event.target.value.trim().toLowerCase();
   window.activeSearchQuery = query;
 
@@ -734,7 +724,7 @@ window.handleSearchInput = function(event) {
 };
 
 // Render Live Suggestions Dropdown
-window.showSuggestions = function(query) {
+window.showSuggestions = function (query) {
   const box = document.getElementById("suggestionsDropdown");
   if (!box) return;
 
@@ -805,7 +795,7 @@ window.showSuggestions = function(query) {
 };
 
 // Select suggestion item (activates manual location filter if Area/City/Landmark clicked)
-window.selectSuggestion = function(text, type) {
+window.selectSuggestion = function (text, type) {
   if (type === "Area" || type === "City" || type === "Landmark") {
     window.selectManualLocation(text, type);
     const input = document.getElementById("searchInput");
@@ -819,7 +809,7 @@ window.selectSuggestion = function(text, type) {
 };
 
 // Add Tag Chip
-window.addSearchTag = function(tagText) {
+window.addSearchTag = function (tagText) {
   const cleanTag = tagText.trim();
   if (!cleanTag) return;
 
@@ -831,7 +821,7 @@ window.addSearchTag = function(tagText) {
   const input = document.getElementById("searchInput");
   if (input) input.value = "";
   window.activeSearchQuery = "";
-  
+
   const box = document.getElementById("suggestionsDropdown");
   if (box) box.style.display = "none";
 
@@ -840,7 +830,7 @@ window.addSearchTag = function(tagText) {
 };
 
 // Remove Tag Chip
-window.removeSearchTag = function(index) {
+window.removeSearchTag = function (index) {
   window.activeSearchTags.splice(index, 1);
   window.renderSearchChips();
   window.updateClearButtonState();
@@ -848,7 +838,7 @@ window.removeSearchTag = function(index) {
 };
 
 // Render Tag Chips
-window.renderSearchChips = function() {
+window.renderSearchChips = function () {
   const container = document.getElementById("searchChipsContainer");
   if (!container) return;
 
@@ -914,13 +904,13 @@ function applyTextSearchFilter(roomsList, query, tags) {
 }
 
 // Clear Search Input & Chips
-window.clearSearchInput = function() {
+window.clearSearchInput = function () {
   const searchInput = document.getElementById("searchInput");
   if (searchInput) searchInput.value = "";
   window.activeSearchQuery = "";
   window.activeSearchTags = [];
   window.renderSearchChips();
-  
+
   const box = document.getElementById("suggestionsDropdown");
   if (box) box.style.display = "none";
 
@@ -929,7 +919,7 @@ window.clearSearchInput = function() {
 };
 
 // Clear Button Dynamic Visibility
-window.updateClearButtonState = function() {
+window.updateClearButtonState = function () {
   const clearBtn = document.getElementById("clearSearchBtn");
   if (clearBtn) {
     if (window.activeSearchQuery.length > 0 || window.activeSearchTags.length > 0) {
@@ -941,7 +931,7 @@ window.updateClearButtonState = function() {
 };
 
 // Hide Suggestions when clicking outside
-document.addEventListener("click", function(e) {
+document.addEventListener("click", function (e) {
   const box = document.getElementById("suggestionsDropdown");
   const input = document.getElementById("searchInput");
   if (box && input && !box.contains(e.target) && !input.contains(e.target)) {
@@ -952,7 +942,7 @@ document.addEventListener("click", function(e) {
 // ==========================================
 // 🔀 4. UNIFIED GLOBAL FILTER ENGINE
 // ==========================================
-window.hasActivePropertyFilter = function() {
+window.hasActivePropertyFilter = function () {
   return Boolean(
     window.activeSelectedCategory ||
     window.activeSearchQuery ||
@@ -963,7 +953,7 @@ window.hasActivePropertyFilter = function() {
   );
 };
 
-window.refreshActiveFilterResults = function() {
+window.refreshActiveFilterResults = function () {
   if (window.hasActivePropertyFilter()) {
     executeGlobalFilter();
   }
@@ -1012,14 +1002,14 @@ window.isShowingFavoritesOnly = false;
 const savedFavorites = JSON.parse(localStorage.getItem("userFavorites") || "[]");
 window.favoriteRoomIds = new Set(savedFavorites);
 
-window.updateFavBadgeCount = function() {
+window.updateFavBadgeCount = function () {
   const countBadge = document.getElementById("favCount");
   if (countBadge) {
     countBadge.innerText = `(${window.favoriteRoomIds.size})`;
   }
 };
 
-window.toggleFavIcon = function(btnElement, roomId, event) {
+window.toggleFavIcon = function (btnElement, roomId, event) {
   if (event) event.stopPropagation();
 
   if (window.favoriteRoomIds.has(roomId)) {
@@ -1042,7 +1032,7 @@ window.toggleFavIcon = function(btnElement, roomId, event) {
   }
 };
 
-window.showFavoriteRooms = function() {
+window.showFavoriteRooms = function () {
   window.isShowingFavoritesOnly = true;
   executeGlobalFilter();
 
@@ -1055,7 +1045,7 @@ window.showFavoriteRooms = function() {
       existingHeader.style.cssText = "grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 12px 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;";
       container.parentNode.insertBefore(existingHeader, container);
     }
-    
+
     const count = Object.values(window.allFetchedRooms).filter(room => window.favoriteRoomIds.has(room.id)).length;
     const backLbl = typeof window.t === "function" ? window.t("back") : "Back";
     existingHeader.innerHTML = `
@@ -1069,7 +1059,7 @@ window.showFavoriteRooms = function() {
   }
 };
 
-window.resetFavoritesView = function() {
+window.resetFavoritesView = function () {
   window.isShowingFavoritesOnly = false;
   const favHeader = document.getElementById("favViewHeader");
   if (favHeader) favHeader.remove();
@@ -1360,7 +1350,7 @@ function computeBuildingVacancy(building, buildingBookings = []) {
 // ==========================================
 // 📺 6. HOME PAGE GRID RENDERER (Dynamic Responsive Batching + Infinite Scroll)
 // ==========================================
-window.getDynamicBatchLimit = function() {
+window.getDynamicBatchLimit = function () {
   const screenHeight = window.innerHeight || document.documentElement.clientHeight || 800;
   const screenWidth = window.innerWidth || document.documentElement.clientWidth || 1024;
 
@@ -1496,7 +1486,7 @@ function buildRoomCardElement(item) {
       </div>
     `;
   } else if (window.isNearMeActive && Number.isFinite(item._calculatedDistance)) {
-    const distStr = item._calculatedDistance < 1 
+    const distStr = item._calculatedDistance < 1
       ? `${Math.round(item._calculatedDistance * 1000)} m away`
       : `${item._calculatedDistance.toFixed(1)} km away`;
     nearMeBadgeHtml = `
@@ -1580,14 +1570,14 @@ function buildRoomSkeletonCard() {
   return card;
 }
 
-window.removeRoomSkeletons = function() {
+window.removeRoomSkeletons = function () {
   const gridEl = document.getElementById("roomList");
   if (!gridEl) return;
   const skeletons = gridEl.querySelectorAll(".skeleton-card");
   skeletons.forEach((node) => node.remove());
 };
 
-window.showRoomSkeletons = function(count, options = {}) {
+window.showRoomSkeletons = function (count, options = {}) {
   const gridEl = document.getElementById("roomList");
   if (!gridEl) return;
   const { replaceExisting = false } = options;
@@ -1820,7 +1810,7 @@ window.addEventListener("resize", () => {
 window.loadRoomDetailPage = ((e, targetCategory = null) => {
   const t = window.allFetchedRooms[e];
   if (!t) return;
-  
+
   let imageList = [];
   let currentSlideIndex = 0;
   const sliderTrack = document.getElementById("sliderTrack");
@@ -1843,7 +1833,7 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
     if (!sliderTrack || !dotsContainer) return;
     sliderTrack.innerHTML = "";
     dotsContainer.innerHTML = "";
-    
+
     imageList.forEach((imgUrl, idx) => {
       const img = document.createElement("img");
       img.src = imgUrl;
@@ -1863,14 +1853,14 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
     const slides = sliderTrack.getElementsByClassName("slide");
     const dots = dotsContainer.getElementsByClassName("dot");
     if (slides.length === 0) return;
-    
+
     if (idx >= slides.length) currentSlideIndex = 0;
     else if (idx < 0) currentSlideIndex = slides.length - 1;
     else currentSlideIndex = idx;
 
     for (let i = 0; i < slides.length; i++) {
       slides[i].classList.remove("active");
-      if(dots[i]) dots[i].classList.remove("active");
+      if (dots[i]) dots[i].classList.remove("active");
     }
     if (slides[currentSlideIndex]) slides[currentSlideIndex].classList.add("active");
     if (dots[currentSlideIndex]) dots[currentSlideIndex].classList.add("active");
@@ -1935,7 +1925,7 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
   setSafeHTML("detAddress", `📍 Location: ${detLoc.displayLocation}${detLoc.address && !detLoc.displayLocation.includes(detLoc.address) ? ' • Address: ' + detLoc.address : ''}${detLoc.landmark ? ' • Landmark: ' + detLoc.landmark : ''}`);
   setSafeHTML("detOwnerName", `👤 Owner: ${t.ownerName || "Not Disclosed"}`);
   setSafeHTML("detOwnerPhone", `📞 Phone: ${t.ownerPhone || "N/A"}`);
-  
+
   let foodText = "Not Provided";
   if (typeof t.foodDetails === "object" && t.foodDetails !== null) {
     foodText = t.foodDetails.isAvailable ? "Available" : "Not Available";
@@ -1948,19 +1938,19 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
   const gateTime = t.gateClosingTime || t.rules?.gateClosingTime || "11:00 PM";
   setSafeText("displayGateTime", gateTime);
   setSafeHTML("detGateTime", `⏰ Gate Closing Time: ${gateTime}`);
-  
+
   let specsHTML = "", flatAmenities = t.facilitiesMatrix?.flatAmenities || [], roomAmenities = t.facilitiesMatrix?.roomAmenities || [], allAmenities = [...flatAmenities, ...roomAmenities];
   if (t.specifications?.attachedBathroom || allAmenities.includes("Bathroom") || allAmenities.includes("Attached Washroom") || allAmenities.includes("Attached Bathroom")) specsHTML += "<p>✔ Attached Bathroom</p>";
   if (t.specifications?.balconyAvailable || allAmenities.includes("Private Balcony") || allAmenities.includes("Balcony")) specsHTML += "<p>✔ Balcony Available</p>";
   if (t.specifications?.fullyFurnished || allAmenities.includes("Furnished") || allAmenities.includes("Fully Furnished")) specsHTML += "<p>✔ Fully Furnished</p>";
   setSafeHTML("detRoomSpecs", specsHTML || "<p>✔ Standard Property Layout Structure</p>");
-  
+
   const desktopRow = document.getElementById("desktop-boxes-row");
   const mobileRow = document.getElementById("mobile-boxes-row");
-  if (desktopRow) desktopRow.innerHTML = ""; 
+  if (desktopRow) desktopRow.innerHTML = "";
   if (mobileRow) mobileRow.innerHTML = "";
-  
-  const inv = t.inventory || {}; 
+
+  const inv = t.inventory || {};
   let defaultActiveTab = null;
   let matchedTargetTab = null;
 
@@ -1977,22 +1967,22 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
     if (!tabData) return;
     const deskBox = document.createElement("div"); deskBox.className = "summary-box"; deskBox.innerText = tabTitle;
     const mobBox = document.createElement("div"); mobBox.className = "summary-box"; mobBox.innerText = tabTitle;
-    
+
     const onClick = () => {
       document.querySelectorAll(".summary-box").forEach((el => el.classList.remove("active")));
-      deskBox.classList.add("active"); 
-      mobBox.classList.add("active"); 
-      updatePricingUI(tabTitle, tabData); 
+      deskBox.classList.add("active");
+      mobBox.classList.add("active");
+      updatePricingUI(tabTitle, tabData);
       renderHighlights(typeKey);
       updateSliderPhotos(tabTitle, tabData);
     };
 
-    deskBox.addEventListener("click", onClick); 
+    deskBox.addEventListener("click", onClick);
     mobBox.addEventListener("click", onClick);
-    
-    if (desktopRow) desktopRow.appendChild(deskBox); 
+
+    if (desktopRow) desktopRow.appendChild(deskBox);
     if (mobileRow) mobileRow.appendChild(mobBox);
-    
+
     const tabInfo = { deskEl: deskBox, mobEl: mobBox, data: tabData, name: tabTitle, typeKey: typeKey };
     if (!defaultActiveTab) defaultActiveTab = tabInfo;
     if (!matchedTargetTab && isMatchingDetailCategory(tabTitle, targetCategory)) {
@@ -2003,9 +1993,9 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
   function renderHighlights(typeKey) {
     let html = "";
     if (t.amenities && typeof t.amenities === "object") {
-      const map = { 
-        wifi: "📶 WiFi", ac: "❄️ Air Conditioner (AC)", cooler: "🌀 Air Cooler", 
-        bed: "🛏️ Wooden Bed", mattress: "💤 Mattress", parking: "🚗 Parking Space", 
+      const map = {
+        wifi: "📶 WiFi", ac: "❄️ Air Conditioner (AC)", cooler: "🌀 Air Cooler",
+        bed: "🛏️ Wooden Bed", mattress: "💤 Mattress", parking: "🚗 Parking Space",
         washroom: "🧼 Attached Washroom", balcony: "🌅 Private Balcony", water_cooler: "🚰 Water Cooler"
       };
 
@@ -2028,7 +2018,7 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
     }
 
     if (gateTime) html += `<div class="highlight-box" style="border-color: #f39c12; color: #d35400;">⏰ Gate Closes: ${gateTime}</div>`;
-    
+
     const rawDataStr = JSON.stringify(t.amenities || {}) + JSON.stringify(amenityList);
     if (t.rules?.noSmoking || rawDataStr.toLowerCase().includes("smoke")) {
       html += '<div class="highlight-box" style="border-color: #e74c3c; color: #c0392b;">🚭 No Smoking</div>';
@@ -2067,13 +2057,13 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
       if (tabData.single && tabData.single.total > 0) { priceTxt += `₹${tabData.single.rent}`; topTxtArr.push(`Single Bed: ${tabData.single.vacant} Left (Total: ${tabData.single.total})`); shareArr.push("Single"); }
       if (tabData.double && tabData.double.total > 0) { if (priceTxt) priceTxt += " / "; priceTxt += `₹${tabData.double.rent}`; topTxtArr.push(`Double Bed: ${tabData.double.vacant} Left (Total: ${tabData.double.total})`); shareArr.push("Double"); }
       if (tabData.triple && tabData.triple.total > 0) { if (priceTxt) priceTxt += " / "; priceTxt += `₹${tabData.triple.rent}`; topTxtArr.push(`Triple Bed: ${tabData.triple.vacant} Left (Total: ${tabData.triple.total})`); shareArr.push("Triple"); }
-      
-      pEl.innerText = priceTxt ? `${priceTxt}/month` : "N/A"; 
-      topEl.innerText = `${topTxtArr.join(" • ") || "Room Details Available"}${nearMeDistanceText}`; 
+
+      pEl.innerText = priceTxt ? `${priceTxt}/month` : "N/A";
+      topEl.innerText = `${topTxtArr.join(" • ") || "Room Details Available"}${nearMeDistanceText}`;
       shEl.innerHTML = `👥 Sharing Type: ${shareArr.join(" & ") || "Standard"} Sharing`;
     } else {
-      pEl.innerText = `₹${tabData.rent || "N/A"}/month`; 
-      topEl.innerText = `${tabTitle} • ${tabData.vacant || 0} Vacant (Total: ${tabData.total || 0})${nearMeDistanceText}`; 
+      pEl.innerText = `₹${tabData.rent || "N/A"}/month`;
+      topEl.innerText = `${tabTitle} • ${tabData.vacant || 0} Vacant (Total: ${tabData.total || 0})${nearMeDistanceText}`;
       shEl.innerHTML = `👥 Type: Full Private ${tabTitle}`;
     }
   }
@@ -2089,18 +2079,18 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
     if (inv.flats.bhk2) addTab("2BHK Flat", inv.flats.bhk2, "flat");
     if (inv.flats.bhk3) addTab("3BHK Flat", inv.flats.bhk3, "flat");
   }
-  
+
   const activeTab = matchedTargetTab || defaultActiveTab;
-  if (activeTab) { 
-    activeTab.deskEl.classList.add("active"); 
-    activeTab.mobEl.classList.add("active"); 
-    updatePricingUI(activeTab.name, activeTab.data); 
-    renderHighlights(activeTab.typeKey); 
-    updateSliderPhotos(activeTab.name, activeTab.data); 
+  if (activeTab) {
+    activeTab.deskEl.classList.add("active");
+    activeTab.mobEl.classList.add("active");
+    updatePricingUI(activeTab.name, activeTab.data);
+    renderHighlights(activeTab.typeKey);
+    updateSliderPhotos(activeTab.name, activeTab.data);
   } else {
     updateSliderPhotos("DEFAULT", t);
   }
-  
+
   const dynContainer = document.getElementById("detDynamicDetailsContainer");
   if (dynContainer) {
     dynContainer.innerHTML = "";
@@ -2126,21 +2116,23 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
 
   const mapBtn = document.getElementById("detMapBtn");
   if (mapBtn) mapBtn.onclick = (() => {
+    const lat = Number(t.lat ?? t.latitude ?? t.location?.lat ?? t.location?.latitude);
+    const lng = Number(t.lng ?? t.longitude ?? t.location?.lng ?? t.location?.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0 && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, "_blank", "noopener,noreferrer");
+      return;
+    }
     const coords = getPropertyCoordinates(t);
     if (coords) {
-      const lat = Number(coords.lat);
-      const lng = Number(coords.lng);
-      if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
-        window.open(`https://www.google.com/maps?q=${lat},${lng}`, "_blank", "noopener,noreferrer");
-        return;
-      }
+      window.open(`https://www.google.com/maps/search/?api=1&query=${Number(coords.lat)},${Number(coords.lng)}`, "_blank", "noopener,noreferrer");
+      return;
     }
     const loc = getPropertyLocationData(t);
     const fallbackText = [loc.displayLocation, t.houseName || ""].filter(Boolean).join(", ");
     const query = encodeURIComponent(fallbackText);
-    window.open(`https://www.google.com/maps?q=${query}`, "_blank", "noopener,noreferrer");
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
   });
-  
+
   const home = document.getElementById("homePage");
   const detail = document.getElementById("detailPage");
   if (home) home.style.display = "none";
@@ -2162,7 +2154,7 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
 });
 
 // Navigation Controls
-window.goBack = function() {
+window.goBack = function () {
   const home = document.getElementById("homePage");
   const detail = document.getElementById("detailPage");
   if (detail) detail.style.display = "none";
@@ -2170,7 +2162,7 @@ window.goBack = function() {
   scheduleViewportAutoFillCheck();
 };
 
-window.toggleDetails = function() {
+window.toggleDetails = function () {
   let e = document.getElementById("moreDetails");
   if (e) e.style.display = "block" === e.style.display ? "none" : "block";
 };

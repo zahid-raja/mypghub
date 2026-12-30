@@ -961,14 +961,23 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       if (row.querySelector('.room-amenity').checked) roomFacilitiesList.push(amenityKey);
     });
 
-    const hiddenLat = parseFloat(document.getElementById('detectedLat')?.value || '');
-    const hiddenLng = parseFloat(document.getElementById('detectedLng')?.value || '');
-    const hasHiddenCoords = Number.isFinite(hiddenLat) && Number.isFinite(hiddenLng);
-    const locationObj = (liveDetectedLocation && Number.isFinite(liveDetectedLocation.latitude) && Number.isFinite(liveDetectedLocation.longitude))
-      ? { latitude: Number(liveDetectedLocation.latitude), longitude: Number(liveDetectedLocation.longitude) }
-      : (hasHiddenCoords
-        ? { latitude: hiddenLat, longitude: hiddenLng }
-        : { latitude: 25.5941, longitude: 85.1376 });
+    const hiddenLat = Number(document.getElementById('detectedLat')?.value);
+    const hiddenLng = Number(document.getElementById('detectedLng')?.value);
+    const hasHiddenCoords = Number.isFinite(hiddenLat) && hiddenLat !== 0 && Number.isFinite(hiddenLng) && hiddenLng !== 0;
+    const rawLat = (liveDetectedLocation && Number.isFinite(Number(liveDetectedLocation.latitude)) && Number(liveDetectedLocation.latitude) !== 0)
+      ? Number(liveDetectedLocation.latitude)
+      : (hasHiddenCoords ? hiddenLat : 25.5941);
+    const rawLng = (liveDetectedLocation && Number.isFinite(Number(liveDetectedLocation.longitude)) && Number(liveDetectedLocation.longitude) !== 0)
+      ? Number(liveDetectedLocation.longitude)
+      : (hasHiddenCoords ? hiddenLng : 85.1376);
+    const savedLat = Number(rawLat);
+    const savedLng = Number(rawLng);
+    const locationObj = {
+      lat: savedLat,
+      lng: savedLng,
+      latitude: savedLat,
+      longitude: savedLng
+    };
     const rulesObj = {
       gateClosingTime: document.getElementById('gateClosingTime').value,
       noSmoking: flatFacilitiesList.includes("No Smoking") || roomFacilitiesList.includes("No Smoking")
@@ -1001,8 +1010,8 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
         available: document.getElementById('foodAvailable').checked,
         meals: foodMealsArr
       },
-      lat: locationObj.latitude,
-      lng: locationObj.longitude,
+      lat: Number(savedLat),
+      lng: Number(savedLng),
       location: locationObj,
       rules: rulesObj,
       buildingDescription: document.getElementById('buildingDescription').value.trim(),
