@@ -96,8 +96,8 @@
       <div class="matrix-box">
         <label class="matrix-label">🎭 <span data-i18n="select_available_categories">Select Available Categories</span></label>
         <div class="toggle-buttons-row">
-          <label class="toggle-card" id="cardFlat"><input type="radio" name="propertyCategorySystem" id="chkFlat" value="flat"> <span>🏢 <span data-i18n="flat_system">Flat System</span></span></label>
-          <label class="toggle-card" id="cardRoom"><input type="radio" name="propertyCategorySystem" id="chkRoom" value="room"> <span>🛏️ <span data-i18n="room_system">Room System</span></span></label>
+          <label class="toggle-card" id="cardFlat"><input type="checkbox" id="chkFlat" value="flat"> <span>🏢 <span data-i18n="flat_system">Flat System</span></span></label>
+          <label class="toggle-card" id="cardRoom"><input type="checkbox" id="chkRoom" value="room"> <span>🛏️ <span data-i18n="room_system">Room System</span></span></label>
         </div>
 
         <div class="two-column-grid">
@@ -131,60 +131,9 @@
         </div>
       </div>
 
-      <!-- AMENITIES & RULES MATRIX TABLE -->
+      <!-- PROPERTY TIMINGS, MESS & RULES -->
       <div class="amenities-matrix-container">
-        <label class="matrix-label">🛠️ <span data-i18n="amenities_matrix_title">Property Amenities & Rules Matrix</span></label>
-        
-        <div class="both-apply-wrapper">
-          <input type="checkbox" id="applyBothMaster">
-          <label for="applyBothMaster" data-i18n="apply_both_amenities">Apply selected amenities to both Flat and Room categories</label>
-        </div>
-        
-        <div class="matrix-tables-grid">
-          <!-- Set A Table -->
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th data-i18n="amenities_set_a">Amenities (Set A)</th>
-                <th class="center-col" data-i18n="col_flat">Flat</th>
-                <th class="center-col" data-i18n="col_room">Room</th>
-              </tr>
-            </thead>
-            <tbody class="amenities-group-body">
-              <tr data-amenity="WiFi"><td>📶 High-Speed WiFi</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="AC"><td>❄️ Air Conditioner (AC)</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Cooler"><td>🌬️ Air Cooler</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Bed"><td>🛏️ Wooden Bed</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="mattress"><td>🛏️ Mattress</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Parking"><td>🚗 Parking Space</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Bathroom"><td>🚽 Attached Washroom</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Balcony"><td>🌅 Private Balcony</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-            </tbody>
-          </table>
-
-          <!-- Set B Table -->
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th data-i18n="amenities_set_b">Amenities & Rules (Set B)</th>
-                <th class="center-col" data-i18n="col_flat">Flat</th>
-                <th class="center-col" data-i18n="col_room">Room</th>
-              </tr>
-            </thead>
-            <tbody class="amenities-group-body">
-              <tr data-amenity="Furnished"><td>🛋️ Fully Furnished</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Food"><td>🍲 Food / Mess Facility</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Power"><td>⚡ 24/7 Power Backup</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Laundry"><td>🧼 Washing Machine</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Laundry"><td>🛏️ Laundry Service</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="No Smoking"><td>🚭 No Smoking Rule</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="No loud music"><td>🎵 No Loud Music Rule</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-              <tr data-amenity="Gym"><td>🏋️ In-house Gym Access</td><td class="center-col"><input type="checkbox" class="flat-amenity"></td><td class="center-col"><input type="checkbox" class="room-amenity"></td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="input-group matrix-extra-fields">
+        <div class="input-group matrix-extra-fields" style="margin-top: 0;">
           <label>⏰ <span data-i18n="gate_closing_time">Gate Closing Time Constraint</span> <span class="req">*</span></label>
           <select id="gateClosingTime">
             <option value="10:00 PM">10:00 PM</option>

@@ -51,9 +51,9 @@ document.getElementById('backBtn').addEventListener('click', () => {
   }
 });
 
-// Structural UI panel toggles (Mutually Exclusive Flat / Room Selection)
-const flatRadio = document.getElementById('chkFlat');
-const roomRadio = document.getElementById('chkRoom');
+// Structural UI panel toggles (Independent Multi-Select Flat & Room Selection)
+const flatCheck = document.getElementById('chkFlat');
+const roomCheck = document.getElementById('chkRoom');
 const flatPanel = document.getElementById('flatPanel');
 const roomPanel = document.getElementById('roomPanel');
 const cardFlat = document.getElementById('cardFlat');
@@ -62,16 +62,35 @@ const cardRoom = document.getElementById('cardRoom');
 // ==========================================
 // DYNAMIC SUB-CATEGORY MANAGEMENT SYSTEM
 // ==========================================
+const CATEGORY_AMENITIES_LIST = [
+  { key: 'WiFi', icon: '📶', label: 'WiFi' },
+  { key: 'AC', icon: '❄️', label: 'AC' },
+  { key: 'Cooler', icon: '🌬️', label: 'Cooler' },
+  { key: 'Bed', icon: '🛏️', label: 'Wooden Bed' },
+  { key: 'mattress', icon: '💤', label: 'Mattress' },
+  { key: 'Parking', icon: '🚗', label: 'Parking' },
+  { key: 'Bathroom', icon: '🚽', label: 'Washroom' },
+  { key: 'Balcony', icon: '🌅', label: 'Balcony' },
+  { key: 'Furnished', icon: '🛋️', label: 'Furnished' },
+  { key: 'Food', icon: '🍲', label: 'Food/Mess' },
+  { key: 'Power', icon: '⚡', label: 'Power Backup' },
+  { key: 'Washing Machine', icon: '🧼', label: 'Washer' },
+  { key: 'Laundry', icon: '🧺', label: 'Laundry' },
+  { key: 'No Smoking', icon: '🚭', label: 'No Smoking' },
+  { key: 'No loud music', icon: '🎵', label: 'No Loud Music' },
+  { key: 'Gym', icon: '🏋️', label: 'Gym' }
+];
+
 window.flatCategoriesState = {
-  bhk1: { id: 'bhk1', name: '1BHK Flat', enabled: false, total: '', vacant: '', maxCapacity: 2, rent: '', defaultCap: 2, isCustom: false },
-  bhk2: { id: 'bhk2', name: '2BHK Flat', enabled: false, total: '', vacant: '', maxCapacity: 4, rent: '', defaultCap: 4, isCustom: false },
-  bhk3: { id: 'bhk3', name: '3BHK Flat', enabled: false, total: '', vacant: '', maxCapacity: 6, rent: '', defaultCap: 6, isCustom: false }
+  bhk1: { id: 'bhk1', name: '1BHK Flat', enabled: false, saved: false, total: '', vacant: '', maxCapacity: 2, rent: '', defaultCap: 2, amenities: [], isCustom: false },
+  bhk2: { id: 'bhk2', name: '2BHK Flat', enabled: false, saved: false, total: '', vacant: '', maxCapacity: 4, rent: '', defaultCap: 4, amenities: [], isCustom: false },
+  bhk3: { id: 'bhk3', name: '3BHK Flat', enabled: false, saved: false, total: '', vacant: '', maxCapacity: 6, rent: '', defaultCap: 6, amenities: [], isCustom: false }
 };
 
 window.roomCategoriesState = {
-  single: { id: 'single', name: 'Single Bed', enabled: false, total: '', vacant: '', maxCapacity: 1, rent: '', defaultCap: 1, isCustom: false },
-  double: { id: 'double', name: 'Double Bed', enabled: false, total: '', vacant: '', maxCapacity: 2, rent: '', defaultCap: 2, isCustom: false },
-  triple: { id: 'triple', name: 'Triple Bed', enabled: false, total: '', vacant: '', maxCapacity: 3, rent: '', defaultCap: 3, isCustom: false }
+  single: { id: 'single', name: 'Single Bed', enabled: false, saved: false, total: '', vacant: '', maxCapacity: 1, rent: '', defaultCap: 1, amenities: [], isCustom: false },
+  double: { id: 'double', name: 'Double Bed', enabled: false, saved: false, total: '', vacant: '', maxCapacity: 2, rent: '', defaultCap: 2, amenities: [], isCustom: false },
+  triple: { id: 'triple', name: 'Triple Bed', enabled: false, saved: false, total: '', vacant: '', maxCapacity: 3, rent: '', defaultCap: 3, amenities: [], isCustom: false }
 };
 
 // Initial closed state: NO sub-category is pre-selected on page load
@@ -185,7 +204,7 @@ window.compressPhotoBlob = function(fileOrDataUrl) {
 // SINGLE-SELECT ACCORDION & RADIO TAB NAVIGATION
 // ========================================================
 
-// Render Category Navigation Switcher Tabs (Single-select radio buttons)
+// Render Category Navigation Switcher Tabs (Supports multiple saved categories + active editing card)
 window.renderCategoryNavTabs = function(system) {
   const tabsContainer = system === 'flat' ? document.getElementById('flatNavTabs') : document.getElementById('roomNavTabs');
   if (!tabsContainer) return;
@@ -197,47 +216,48 @@ window.renderCategoryNavTabs = function(system) {
 
   Object.values(state).forEach(cat => {
     const isActive = (activeId !== null && cat.id === activeId);
-    const tabBtn = document.createElement('label');
-    tabBtn.className = `cat-tab-btn ${isActive ? 'active' : ''}`;
+    const isSaved = Boolean(cat.saved);
+    const tabBtn = document.createElement('button');
+    tabBtn.type = 'button';
+    tabBtn.className = `cat-tab-btn${isActive ? ' active' : ''}${isSaved ? ' is-saved' : ''}`;
     tabBtn.style.cursor = 'pointer';
-
-    // Single-select radio button
-    const radio = document.createElement('input');
-    radio.type = 'radio';
-    radio.name = `${system}SubCategoryRadio`;
-    radio.className = 'cat-tab-radio';
-    radio.checked = isActive;
-    radio.onclick = (e) => {
-      e.stopPropagation();
-      window.selectSingleSubCategory(system, cat.id);
-    };
 
     const label = document.createElement('span');
     label.style.fontWeight = '600';
-    label.innerText = cat.name;
+    label.innerText = isSaved && cat.rent !== '' && cat.rent !== undefined
+      ? `${cat.name} • ₹${Number(cat.rent)}`
+      : cat.name;
 
-    tabBtn.appendChild(radio);
     tabBtn.appendChild(label);
 
-    // Display "Active 🟢" badge ONLY on the active option
-    if (isActive) {
+    if (isSaved) {
+      const savedBadge = document.createElement('span');
+      savedBadge.className = 'cat-tab-status saved-badge';
+      savedBadge.innerText = 'Saved ✓';
+      tabBtn.appendChild(savedBadge);
+    } else if (isActive) {
       const activeBadge = document.createElement('span');
       activeBadge.className = 'cat-tab-status active-badge';
       activeBadge.innerText = 'Active 🟢';
       tabBtn.appendChild(activeBadge);
     }
 
-    tabBtn.onclick = (e) => {
-      if (e.target !== radio) {
-        window.selectSingleSubCategory(system, cat.id);
+    tabBtn.onclick = () => {
+      if (isActive && isSaved) {
+        if (system === 'flat') window.activeFlatCategory = null;
+        else window.activeRoomCategory = null;
+        window.renderCategoryNavTabs(system);
+        window.renderActiveConfigContainer(system);
+        return;
       }
+      window.selectSingleSubCategory(system, cat.id);
     };
 
     tabsContainer.appendChild(tabBtn);
   });
 };
 
-// Select a single sub-category (Automatically deselects all other sub-categories)
+// Open a category card for editing without wiping previously saved categories
 window.selectSingleSubCategory = function(system, catId) {
   const state = system === 'flat' ? window.flatCategoriesState : window.roomCategoriesState;
 
@@ -247,10 +267,122 @@ window.selectSingleSubCategory = function(system, catId) {
     window.activeRoomCategory = catId;
   }
 
-  // Automatically deselect all other sub-categories in this system
   Object.values(state).forEach(cat => {
-    cat.enabled = (cat.id === catId);
+    cat.enabled = Boolean(cat.saved || cat.id === catId);
   });
+
+  window.renderCategoryNavTabs(system);
+  window.renderActiveConfigContainer(system);
+};
+
+window.syncCategorySelectAllState = function(system, catId) {
+  const state = system === 'flat' ? window.flatCategoriesState : window.roomCategoriesState;
+  const cat = state && state[catId];
+  const selectAllEl = document.getElementById(`selectAll_${catId}`);
+  if (!cat || !selectAllEl) return;
+
+  const selectedCount = Array.isArray(cat.amenities) ? cat.amenities.length : 0;
+  const totalCount = CATEGORY_AMENITIES_LIST.length;
+  selectAllEl.checked = selectedCount === totalCount && totalCount > 0;
+  selectAllEl.indeterminate = selectedCount > 0 && selectedCount < totalCount;
+};
+
+window.toggleCategoryAmenity = function(system, catId, amenityKey, isChecked) {
+  const state = system === 'flat' ? window.flatCategoriesState : window.roomCategoriesState;
+  const cat = state && state[catId];
+  if (!cat) return;
+  if (!Array.isArray(cat.amenities)) cat.amenities = [];
+
+  if (isChecked) {
+    if (!cat.amenities.includes(amenityKey)) cat.amenities.push(amenityKey);
+  } else {
+    cat.amenities = cat.amenities.filter((k) => k !== amenityKey);
+  }
+
+  const cardEl = document.getElementById(`amenity_card_${catId}_${amenityKey.replace(/[^a-zA-Z0-9]/g, '_')}`);
+  if (cardEl) {
+    if (isChecked) cardEl.classList.add('is-checked');
+    else cardEl.classList.remove('is-checked');
+  }
+
+  window.syncCategorySelectAllState(system, catId);
+};
+
+window.toggleSelectAllAmenities = function(system, catId, selectAll) {
+  const state = system === 'flat' ? window.flatCategoriesState : window.roomCategoriesState;
+  const cat = state && state[catId];
+  if (!cat) return;
+
+  cat.amenities = selectAll ? CATEGORY_AMENITIES_LIST.map((a) => a.key) : [];
+
+  const rowEl = document.getElementById(`amenitiesRow_${catId}`);
+  if (rowEl) {
+    rowEl.querySelectorAll('.amenity-scroll-checkbox').forEach((cb) => {
+      cb.checked = Boolean(selectAll);
+    });
+    rowEl.querySelectorAll('.amenity-scroll-card').forEach((card) => {
+      if (selectAll) card.classList.add('is-checked');
+      else card.classList.remove('is-checked');
+    });
+  }
+
+  window.syncCategorySelectAllState(system, catId);
+};
+
+window.saveCategoryCard = function(system, catId) {
+  const state = system === 'flat' ? window.flatCategoriesState : window.roomCategoriesState;
+  const cat = state && state[catId];
+  if (!cat) return;
+
+  const totEl = document.getElementById(`tot_${cat.id}`);
+  const vacEl = document.getElementById(`vac_${cat.id}`);
+  const capEl = document.getElementById(`cap_${cat.id}`);
+  const rentEl = document.getElementById(`rent_${cat.id}`);
+
+  if (totEl) cat.total = totEl.value;
+  if (vacEl) cat.vacant = vacEl.value;
+  if (capEl) cat.maxCapacity = capEl.value;
+  if (rentEl) cat.rent = rentEl.value;
+
+  const rawTot = String(cat.total ?? '').trim();
+  const totNum = Number(rawTot);
+  if (!rawTot || !Number.isFinite(totNum) || totNum <= 0) {
+    reportValidationError(totEl, `Please fill: ${cat.name} - Total Units`);
+    return;
+  }
+
+  const rawVac = String(cat.vacant ?? '').trim();
+  const vacNum = Number(rawVac);
+  if (rawVac === '' || !Number.isFinite(vacNum) || vacNum < 0) {
+    reportValidationError(vacEl, `Please fill: ${cat.name} - Vacant Units`);
+    return;
+  }
+  if (vacNum > totNum) {
+    reportValidationError(vacEl, `Invalid value in ${cat.name} - Vacant Units cannot exceed Total Units (${totNum}).`);
+    return;
+  }
+
+  const rawCap = String(cat.maxCapacity ?? '').trim();
+  const capNum = Number(rawCap);
+  if (!rawCap || !Number.isFinite(capNum) || capNum <= 0) {
+    reportValidationError(capEl, `Please fill: ${cat.name} - Max Person`);
+    return;
+  }
+
+  const rawRent = String(cat.rent ?? '').trim();
+  const rentNum = Number(rawRent);
+  if (rawRent === '' || !Number.isFinite(rentNum) || rentNum <= 0) {
+    reportValidationError(rentEl, `Please fill: ${cat.name} - Rent (₹/Mo)`);
+    return;
+  }
+
+  cat.enabled = true;
+  cat.saved = true;
+  cat.amenities = Array.isArray(cat.amenities) ? [...cat.amenities] : [];
+
+  // Collapse card cleanly so the page stays compact
+  if (system === 'flat') window.activeFlatCategory = null;
+  else window.activeRoomCategory = null;
 
   window.renderCategoryNavTabs(system);
   window.renderActiveConfigContainer(system);
@@ -264,25 +396,40 @@ window.renderActiveConfigContainer = function(system) {
   const state = system === 'flat' ? window.flatCategoriesState : window.roomCategoriesState;
   const activeId = system === 'flat' ? window.activeFlatCategory : window.activeRoomCategory;
 
-  // Initial closed state: no category is selected
   if (!activeId || !state[activeId]) {
+    const savedCount = Object.values(state || {}).filter((c) => c.saved).length;
     container.innerHTML = `
       <div class="empty-cat-prompt">
-        <div class="empty-cat-icon">👆</div>
-        <div class="empty-cat-title">Select a ${system === 'flat' ? 'Flat' : 'Room'} Category Above</div>
-        <div class="empty-cat-desc">Click any category tab (e.g. ${system === 'flat' ? '1BHK Flat, 2BHK Flat' : 'Single Bed, Double Bed'}) to open its setup form and configure units, rent & photos.</div>
+        <div class="empty-cat-icon">${savedCount > 0 ? '✅' : '👆'}</div>
+        <div class="empty-cat-title">${savedCount > 0 ? `${savedCount} ${system === 'flat' ? 'Flat' : 'Room'} ${savedCount === 1 ? 'Category' : 'Categories'} Saved` : `Select a ${system === 'flat' ? 'Flat' : 'Room'} Category Above`}</div>
+        <div class="empty-cat-desc">${savedCount > 0 ? 'Click any category chip above to edit a saved configuration or add another category.' : `Click any category tab (e.g. ${system === 'flat' ? '1BHK Flat, 2BHK Flat' : 'Single Bed, Double Bed'}) to open its setup form and configure units, rent, photos & amenities.`}</div>
       </div>
     `;
     return;
   }
 
   const cat = state[activeId];
+  if (!Array.isArray(cat.amenities)) cat.amenities = [];
+
+  const amenitiesCardsHtml = CATEGORY_AMENITIES_LIST.map((am) => {
+    const isChecked = cat.amenities.includes(am.key);
+    const safeDomKey = am.key.replace(/[^a-zA-Z0-9]/g, '_');
+    return `
+      <label class="amenity-scroll-card${isChecked ? ' is-checked' : ''}" id="amenity_card_${cat.id}_${safeDomKey}">
+        <span class="amenity-scroll-top">
+          <span class="amenity-scroll-icon">${am.icon}</span>
+          <span class="amenity-scroll-name">${am.label}</span>
+        </span>
+        <input type="checkbox" class="amenity-scroll-checkbox" ${isChecked ? 'checked' : ''} onchange="window.toggleCategoryAmenity('${system}', '${cat.id}', '${am.key}', this.checked)">
+      </label>
+    `;
+  }).join('');
 
   container.innerHTML = `
     <div class="cat-config-header">
       <div class="cat-config-title">
         <span>${system === 'flat' ? '🏢' : '🛏️'} ${cat.name}</span>
-        <span class="cat-tab-status active-badge" style="margin-left: 6px;">Active 🟢</span>
+        <span class="cat-tab-status ${cat.saved ? 'saved-badge' : 'active-badge'}" style="margin-left: 6px;">${cat.saved ? 'Saved ✓' : 'Active 🟢'}</span>
         ${cat.isCustom ? '<span style="font-size:11px; font-weight:600; background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:10px; margin-left: 6px;">Custom</span>' : ''}
       </div>
       <div class="cat-config-actions">
@@ -290,12 +437,24 @@ window.renderActiveConfigContainer = function(system) {
       </div>
     </div>
 
-    <!-- Clean compact row with placeholders only (no redundant top labels) -->
+    <!-- Compact row with clear visible top labels & helpful placeholders -->
     <div class="compact-row">
-      <input type="number" min="1" class="num-box" id="tot_${cat.id}" value="${cat.total || ''}" placeholder="Total Units" oninput="window.updateCategoryField('${system}', '${cat.id}', 'total', this.value)">
-      <input type="number" min="0" class="num-box" id="vac_${cat.id}" value="${cat.vacant || ''}" placeholder="Vacant Units" oninput="window.updateCategoryField('${system}', '${cat.id}', 'vacant', this.value)">
-      <input type="number" min="1" class="cap-box" id="cap_${cat.id}" value="${cat.maxCapacity || cat.defaultCap || 1}" placeholder="Max Persons" oninput="window.updateCategoryField('${system}', '${cat.id}', 'maxCapacity', this.value)">
-      <input type="number" min="0" class="rent-box" id="rent_${cat.id}" value="${cat.rent || ''}" placeholder="Rent (₹/Mo)" oninput="window.updateCategoryField('${system}', '${cat.id}', 'rent', this.value)">
+      <div class="compact-field">
+        <label class="compact-field-label" for="tot_${cat.id}">Total Units <span class="req">*</span></label>
+        <input type="number" min="1" class="num-box" id="tot_${cat.id}" value="${cat.total ?? ''}" placeholder="e.g. 5" oninput="window.updateCategoryField('${system}', '${cat.id}', 'total', this.value)">
+      </div>
+      <div class="compact-field">
+        <label class="compact-field-label" for="vac_${cat.id}">Vacant Units <span class="req">*</span></label>
+        <input type="number" min="0" class="num-box" id="vac_${cat.id}" value="${cat.vacant ?? ''}" placeholder="e.g. 2" oninput="window.updateCategoryField('${system}', '${cat.id}', 'vacant', this.value)">
+      </div>
+      <div class="compact-field">
+        <label class="compact-field-label" for="cap_${cat.id}">Max Person <span class="req">*</span></label>
+        <input type="number" min="1" class="cap-box" id="cap_${cat.id}" value="${cat.maxCapacity ?? cat.defaultCap ?? ''}" placeholder="Max Person (e.g. ${cat.defaultCap || 3})" oninput="window.updateCategoryField('${system}', '${cat.id}', 'maxCapacity', this.value)">
+      </div>
+      <div class="compact-field">
+        <label class="compact-field-label" for="rent_${cat.id}">Rent (₹/Mo) <span class="req">*</span></label>
+        <input type="number" min="1" class="rent-box" id="rent_${cat.id}" value="${cat.rent ?? ''}" placeholder="e.g. 6500" oninput="window.updateCategoryField('${system}', '${cat.id}', 'rent', this.value)">
+      </div>
     </div>
 
     <!-- Category Photo Uploader (Camera + Gallery Support, Auto Canvas Compression) -->
@@ -308,10 +467,29 @@ window.renderActiveConfigContainer = function(system) {
       </div>
       <div class="preview-gallery" id="gallery_${cat.id}" style="margin-top: 8px;"></div>
     </div>
+
+    <!-- Per-Category Horizontal Scroll Amenities with Select All -->
+    <div class="cat-amenities-section">
+      <div class="cat-amenities-header">
+        <span class="cat-amenities-title">🛠️ Amenities (${cat.name})</span>
+        <label class="cat-select-all-label" for="selectAll_${cat.id}">
+          <input type="checkbox" id="selectAll_${cat.id}" onchange="window.toggleSelectAllAmenities('${system}', '${cat.id}', this.checked)">
+          <span>Select All</span>
+        </label>
+      </div>
+      <div class="cat-amenities-scroll" id="amenitiesRow_${cat.id}">
+        ${amenitiesCardsHtml}
+      </div>
+    </div>
+
+    <!-- Save Category Button to Validate & Collapse Card -->
+    <div class="cat-save-footer">
+      <button type="button" class="btn-save-category" onclick="window.saveCategoryCard('${system}', '${cat.id}')">Save ${cat.name}</button>
+    </div>
   `;
 
-  // Render existing photos if any
   window.renderCategoryGalleryUI(cat.id, `gallery_${cat.id}`);
+  window.syncCategorySelectAllState(system, cat.id);
 };
 
 // Update field values on input
@@ -415,11 +593,13 @@ window.promptAddCustomCategory = function(system) {
     id: slug,
     name: formattedName,
     enabled: true,
+    saved: false,
     total: '',
     vacant: '',
     maxCapacity: defaultCap,
     rent: '',
     defaultCap: defaultCap,
+    amenities: [],
     isCustom: true
   };
 
@@ -547,59 +727,34 @@ window.renderCategoryGalleryUI = function(catId, galleryId) {
 };
 
 function updateCategoryPanels() {
-  if (flatRadio.checked) {
-    flatPanel.style.display = 'block';
-    roomPanel.style.display = 'none';
+  const isFlatChecked = Boolean(flatCheck && flatCheck.checked);
+  const isRoomChecked = Boolean(roomCheck && roomCheck.checked);
+
+  if (isFlatChecked) {
+    if (flatPanel) flatPanel.style.display = 'block';
     if (cardFlat) cardFlat.classList.add('active');
-    if (cardRoom) cardRoom.classList.remove('active');
-    // On switch, ensure opposite system active selection is reset
-    window.activeRoomCategory = null;
-    Object.values(window.roomCategoriesState).forEach(c => c.enabled = false);
     window.renderCategoryNavTabs('flat');
     window.renderActiveConfigContainer('flat');
-  } else if (roomRadio.checked) {
-    roomPanel.style.display = 'block';
-    flatPanel.style.display = 'none';
-    if (cardRoom) cardRoom.classList.add('active');
+  } else {
+    if (flatPanel) flatPanel.style.display = 'none';
     if (cardFlat) cardFlat.classList.remove('active');
-    // On switch, ensure opposite system active selection is reset
-    window.activeFlatCategory = null;
-    Object.values(window.flatCategoriesState).forEach(c => c.enabled = false);
+  }
+
+  if (isRoomChecked) {
+    if (roomPanel) roomPanel.style.display = 'block';
+    if (cardRoom) cardRoom.classList.add('active');
     window.renderCategoryNavTabs('room');
     window.renderActiveConfigContainer('room');
   } else {
-    flatPanel.style.display = 'none';
-    roomPanel.style.display = 'none';
-    if (cardFlat) cardFlat.classList.remove('active');
+    if (roomPanel) roomPanel.style.display = 'none';
     if (cardRoom) cardRoom.classList.remove('active');
   }
 }
 
-flatRadio.addEventListener('change', updateCategoryPanels);
-roomRadio.addEventListener('change', updateCategoryPanels); 
+if (flatCheck) flatCheck.addEventListener('change', updateCategoryPanels);
+if (roomCheck) roomCheck.addEventListener('change', updateCategoryPanels);
 
-// AUTOMATIC MIRRORING MECHANISM
-document.getElementById('applyBothMaster').addEventListener('change', (e) => {
-  const isChecked = e.target.checked;
-  const rowElements = document.querySelectorAll('.amenities-group-body tr');
-  rowElements.forEach(row => {
-    const flatBox = row.querySelector('.flat-amenity');
-    const roomBox = row.querySelector('.room-amenity');
-    if (isChecked) roomBox.checked = flatBox.checked;
-  });
-});
 
-document.querySelectorAll('.amenities-group-body').forEach(body => {
-  body.addEventListener('change', (e) => {
-    const isMasterChecked = document.getElementById('applyBothMaster').checked;
-    if (!isMasterChecked) return;
-    if (e.target.classList.contains('flat-amenity')) {
-      e.target.closest('tr').querySelector('.room-amenity').checked = e.target.checked;
-    } else if (e.target.classList.contains('room-amenity')) {
-      e.target.closest('tr').querySelector('.flat-amenity').checked = e.target.checked;
-    }
-  });
-});
 
 // TASK 1: Live GPS Coordinates & OpenStreetMap Nominatim Reverse Geocoding (Meesho-style Auto-Address)
 let liveDetectedLocation = null;
@@ -790,14 +945,65 @@ document.getElementById('nextBtn').addEventListener('click', async () => {
   }
 });
 
+// Clear red validation highlight as soon as user edits an input
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.classList) {
+    e.target.classList.remove('input-validation-error');
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.classList) {
+    e.target.classList.remove('input-validation-error');
+  }
+});
+
+function reportValidationError(targetEl, message) {
+  document.querySelectorAll('.input-validation-error').forEach((el) => {
+    el.classList.remove('input-validation-error');
+  });
+
+  if (targetEl) {
+    targetEl.classList.add('input-validation-error');
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+      try {
+        targetEl.focus({ preventScroll: true });
+      } catch (e) {}
+    }, 150);
+    setTimeout(() => {
+      targetEl.classList.remove('input-validation-error');
+    }, 5000);
+  }
+
+  alert(message);
+}
+
 // STEP 2: PROPERTY REGISTRATION SUBMIT SYSTEM
 document.getElementById('submitBtn').addEventListener('click', async () => {
   if (!currentUser) return;
 
-  const isFlat = document.getElementById('chkFlat').checked;
-  const isRoom = document.getElementById('chkRoom').checked;
-  if (!isFlat && !isRoom) {
-    alert("Please select either Flat System or Room System for your property.");
+  const houseNameEl = document.getElementById('houseName');
+  const pgTypeEl = document.getElementById('pgType');
+  const hName = (houseNameEl?.value || '').trim();
+  const pgType = (pgTypeEl?.value || '').trim();
+
+  if (!hName) {
+    reportValidationError(houseNameEl, "Please fill: Property / PG Name");
+    return;
+  }
+  if (!pgType) {
+    reportValidationError(pgTypeEl, "Please fill: House Type");
+    return;
+  }
+
+  const isFlat = Boolean(document.getElementById('chkFlat')?.checked);
+  const isRoom = Boolean(document.getElementById('chkRoom')?.checked);
+  const selectedTypes = [];
+  if (isFlat) selectedTypes.push("Flat");
+  if (isRoom) selectedTypes.push("Room");
+
+  if (selectedTypes.length === 0) {
+    reportValidationError(document.querySelector('.toggle-buttons-row'), "Please select at least one category system (Flat System, Room System, or both).");
     return;
   }
 
@@ -820,61 +1026,102 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
   };
   syncCurrentActiveInputs();
 
-  if (isFlat) {
-    const enabledFlats = Object.values(window.flatCategoriesState || {}).filter(c => c.enabled);
-    if (enabledFlats.length === 0) {
-      alert("Please select and configure at least one Flat category (e.g., 1BHK Flat, 2BHK Flat, 3BHK Flat, or Custom).");
-      return;
+  const validateSystemCategories = (system, stateObj, containerId, emptyLabel) => {
+    const enabledCats = Object.values(stateObj || {}).filter(c => c.enabled);
+    if (enabledCats.length === 0) {
+      reportValidationError(document.getElementById(containerId), emptyLabel);
+      return false;
     }
-    for (const cat of enabledFlats) {
-      const tot = Number(cat.total) || 0;
-      const vac = Number(cat.vacant) || 0;
-      if (tot <= 0) {
-        alert(`Please specify the total unit count for ${cat.name}.`);
-        return;
+
+    for (const cat of enabledCats) {
+      const ensureRendered = () => {
+        if (!document.getElementById(`tot_${cat.id}`)) {
+          window.selectSingleSubCategory(system, cat.id);
+        }
+      };
+
+      const rawTot = String(cat.total ?? '').trim();
+      const totNum = Number(rawTot);
+      if (!rawTot || !Number.isFinite(totNum) || totNum <= 0) {
+        ensureRendered();
+        reportValidationError(document.getElementById(`tot_${cat.id}`), `Please fill: ${cat.name} - Total Units`);
+        return false;
       }
-      if (vac > tot) {
-        alert(`Error validation match: Vacant space count in ${cat.name} cannot exceed total units.`);
-        return;
+
+      const rawVac = String(cat.vacant ?? '').trim();
+      const vacNum = Number(rawVac);
+      if (rawVac === '' || !Number.isFinite(vacNum) || vacNum < 0) {
+        ensureRendered();
+        reportValidationError(document.getElementById(`vac_${cat.id}`), `Please fill: ${cat.name} - Vacant Units`);
+        return false;
+      }
+      if (vacNum > totNum) {
+        ensureRendered();
+        reportValidationError(document.getElementById(`vac_${cat.id}`), `Invalid value in ${cat.name} - Vacant Units cannot exceed Total Units (${totNum}).`);
+        return false;
+      }
+
+      const rawCap = String(cat.maxCapacity ?? '').trim();
+      const capNum = Number(rawCap);
+      if (!rawCap || !Number.isFinite(capNum) || capNum <= 0) {
+        ensureRendered();
+        reportValidationError(document.getElementById(`cap_${cat.id}`), `Please fill: ${cat.name} - Max Person`);
+        return false;
+      }
+
+      const rawRent = String(cat.rent ?? '').trim();
+      const rentNum = Number(rawRent);
+      if (rawRent === '' || !Number.isFinite(rentNum) || rentNum <= 0) {
+        ensureRendered();
+        reportValidationError(document.getElementById(`rent_${cat.id}`), `Please fill: ${cat.name} - Rent (₹/Mo)`);
+        return false;
       }
     }
+    return true;
+  };
+
+  if (isFlat && !validateSystemCategories('flat', window.flatCategoriesState, 'flatPanel', "Please select and configure at least one Flat category (e.g., 1BHK Flat, 2BHK Flat, 3BHK Flat, or Custom).")) {
+    return;
+  }
+  if (isRoom && !validateSystemCategories('room', window.roomCategoriesState, 'roomPanel', "Please select and configure at least one Room category (e.g., Single Bed, Double Bed, Triple Bed, or Custom).")) {
+    return;
   }
 
-  if (isRoom) {
-    const enabledRooms = Object.values(window.roomCategoriesState || {}).filter(c => c.enabled);
-    if (enabledRooms.length === 0) {
-      alert("Please select and configure at least one Room category (e.g., Single, Double, Triple, or Custom).");
-      return;
-    }
-    for (const cat of enabledRooms) {
-      const tot = Number(cat.total) || 0;
-      const vac = Number(cat.vacant) || 0;
-      if (tot <= 0) {
-        alert(`Please specify the total unit count for ${cat.name}.`);
-        return;
-      }
-      if (vac > tot) {
-        alert(`Error validation match: Vacant space count in ${cat.name} cannot exceed total units.`);
-        return;
-      }
-    }
-  }
+  const pincodeEl = document.getElementById('pincode');
+  const cityStateEl = document.getElementById('cityState');
+  const areaEl = document.getElementById('areaLocality');
+  const manualLandmarkEl = document.getElementById('manualLandmark');
+  const mainPhotoEl = document.getElementById('mainBuildingImg');
 
-  const manualLandmarkVal = document.getElementById('manualLandmark') ? document.getElementById('manualLandmark').value.trim() : "";
-  const areaLocalityVal = document.getElementById('areaLocality') ? document.getElementById('areaLocality').value.trim() : "";
+  const pin = (pincodeEl?.value || '').trim();
+  const cState = (cityStateEl?.value || '').trim();
+  const areaLocalityVal = (areaEl?.value || '').trim();
+  const manualLandmarkVal = (manualLandmarkEl?.value || '').trim();
   const combinedAddress = [manualLandmarkVal, areaLocalityVal].filter(Boolean).join(", ");
   const exactAddressEl = document.getElementById('exactAddress');
   if (exactAddressEl) exactAddressEl.value = combinedAddress;
 
-  const hName = document.getElementById('houseName').value.trim(),
-        pgType = document.getElementById('pgType').value,
-        pin = document.getElementById('pincode').value.trim(),
-        cState = document.getElementById('cityState').value.trim(),
-        address = combinedAddress,
-        mainPhotoFile = document.getElementById('mainBuildingImg').files[0];
+  if (!pin || pin.length < 6) {
+    reportValidationError(pincodeEl, "Please fill: Pincode (6 digits)");
+    return;
+  }
+  if (!cState || cState.includes("Fetching")) {
+    reportValidationError(cityStateEl, "Please fill: City & State Info");
+    return;
+  }
+  if (!areaLocalityVal) {
+    reportValidationError(areaEl, "Please fill: Area / Locality / Suburb");
+    return;
+  }
+  if (!manualLandmarkVal) {
+    reportValidationError(manualLandmarkEl, "Please fill: House No. / Gali No. / Landmark");
+    return;
+  }
 
-  if (!hName || !pgType || !pin || !cState || cState.includes("Fetching") || !address || !mainPhotoFile) {
-    alert("Please fill all required mandatory inputs including Address details (Area & House/Gali/Landmark) and verify your location database records.");
+  const address = combinedAddress;
+  const mainPhotoFile = mainPhotoEl?.files?.[0];
+  if (!mainPhotoFile) {
+    reportValidationError(mainPhotoEl, "Please fill: Main Building Front Image");
     return;
   }
 
@@ -908,23 +1155,29 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       return compressedList;
     };
 
+    const flatFacilitiesSet = new Set();
+    const roomFacilitiesSet = new Set();
+
     if (isFlat) {
       flatsCollectionData = {};
       for (const cat of Object.values(window.flatCategoriesState || {})) {
-        if (cat.enabled) {
+        if (cat.enabled || cat.saved) {
           const imgKey = 'img_' + cat.id;
           const imagesArray = await getCompressedImagesArray(imgKey);
           const rawCap = Number(cat.maxCapacity);
           const maxCap = (rawCap && rawCap > 0) ? rawCap : (cat.defaultCap || 4);
+          const catAmenities = Array.isArray(cat.amenities) ? cat.amenities.filter(Boolean) : [];
+          catAmenities.forEach((a) => flatFacilitiesSet.add(a));
           flatsCollectionData[cat.id] = { 
-            name: cat.name,
+            name: String(cat.name || cat.id || ""),
             total: Number(cat.total) || 0, 
             vacant: Number(cat.vacant) || 0, 
             rent: Number(cat.rent) || 0, 
-            maxCapacity: maxCap,
-            images: imagesArray,
+            maxCapacity: Number(maxCap) || 4,
+            amenities: catAmenities,
+            images: Array.isArray(imagesArray) ? imagesArray : [],
             active: true,
-            isCustom: !!cat.isCustom
+            isCustom: Boolean(cat.isCustom)
           };
         }
       }
@@ -933,33 +1186,30 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     if (isRoom) {
       roomsCollectionData = {};
       for (const cat of Object.values(window.roomCategoriesState || {})) {
-        if (cat.enabled) {
+        if (cat.enabled || cat.saved) {
           const imgKey = 'img_' + cat.id;
           const imagesArray = await getCompressedImagesArray(imgKey);
           const rawCap = Number(cat.maxCapacity);
           const maxCap = (rawCap && rawCap > 0) ? rawCap : (cat.defaultCap || 1);
+          const catAmenities = Array.isArray(cat.amenities) ? cat.amenities.filter(Boolean) : [];
+          catAmenities.forEach((a) => roomFacilitiesSet.add(a));
           roomsCollectionData[cat.id] = { 
-            name: cat.name,
+            name: String(cat.name || cat.id || ""),
             total: Number(cat.total) || 0, 
             vacant: Number(cat.vacant) || 0, 
             rent: Number(cat.rent) || 0, 
-            maxCapacity: maxCap,
-            images: imagesArray,
+            maxCapacity: Number(maxCap) || 1,
+            amenities: catAmenities,
+            images: Array.isArray(imagesArray) ? imagesArray : [],
             active: true,
-            isCustom: !!cat.isCustom
+            isCustom: Boolean(cat.isCustom)
           };
         }
       }
     }
 
-    let flatFacilitiesList = [];
-    let roomFacilitiesList = [];
-    const allRows = document.querySelectorAll('.amenities-group-body tr');
-    allRows.forEach(row => {
-      const amenityKey = row.getAttribute('data-amenity');
-      if (row.querySelector('.flat-amenity').checked) flatFacilitiesList.push(amenityKey);
-      if (row.querySelector('.room-amenity').checked) roomFacilitiesList.push(amenityKey);
-    });
+    const flatFacilitiesList = Array.from(flatFacilitiesSet);
+    const roomFacilitiesList = Array.from(roomFacilitiesSet);
 
     const hiddenLat = Number(document.getElementById('detectedLat')?.value);
     const hiddenLng = Number(document.getElementById('detectedLng')?.value);
@@ -979,8 +1229,8 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       longitude: savedLng
     };
     const rulesObj = {
-      gateClosingTime: document.getElementById('gateClosingTime').value,
-      noSmoking: flatFacilitiesList.includes("No Smoking") || roomFacilitiesList.includes("No Smoking")
+      gateClosingTime: String(document.getElementById('gateClosingTime')?.value || "11:00 PM"),
+      noSmoking: Boolean(document.getElementById('chkNoSmoking')?.checked) || flatFacilitiesList.includes("No Smoking") || roomFacilitiesList.includes("No Smoking")
     };
 
     let foodMealsArr = [];
@@ -991,12 +1241,15 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     }
 
     const finalDocumentData = {
-      ownerUid: currentUser.uid, 
+      ownerUid: String(currentUser.uid || ""), 
       ownerName: document.getElementById('ownerName').value.trim(), 
       ownerPhone: document.getElementById('ownerPhone').value.trim(), 
       ownerEmail: document.getElementById('ownerEmail').value.trim(),
       houseName: hName, 
-      pgType: pgType, 
+      pgType: pgType,
+      types: selectedTypes,
+      propertyTypes: selectedTypes,
+      roomType: selectedTypes.join(" & "),
       pincode: pin, 
       cityStateInfo: cState, 
       exactAddress: address, 
@@ -1004,19 +1257,19 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       manualLandmark: manualLandmarkVal,
       landmark: "",
       status: "Active",
-      inventory: { flats: flatsCollectionData, rooms: roomsCollectionData },
+      inventory: { flats: flatsCollectionData || null, rooms: roomsCollectionData || null },
       facilitiesMatrix: { flatAmenities: flatFacilitiesList, roomAmenities: roomFacilitiesList },
       foodFacility: {
-        available: document.getElementById('foodAvailable').checked,
+        available: Boolean(document.getElementById('foodAvailable')?.checked),
         meals: foodMealsArr
       },
       lat: Number(savedLat),
       lng: Number(savedLng),
       location: locationObj,
       rules: rulesObj,
-      buildingDescription: document.getElementById('buildingDescription').value.trim(),
-      mainPhotoUrl: compressedMainPhoto, 
-      allPhotos: masterPhotosListArray, 
+      buildingDescription: (document.getElementById('buildingDescription')?.value || "").trim(),
+      mainPhotoUrl: compressedMainPhoto || "", 
+      allPhotos: masterPhotosListArray.filter(Boolean), 
       timestamp: new Date()
     };
     

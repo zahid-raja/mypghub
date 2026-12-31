@@ -216,6 +216,221 @@
       outline: none;
       max-width: 170px;
     }
+    .user-meta-line {
+      color: #475569;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .edit-profile-btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eff6ff;
+      color: #2874f0;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .edit-profile-btn:hover {
+      background: #dbeafe;
+    }
+
+    /* EDIT PROFILE MODAL */
+    .edit-profile-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99999;
+      box-sizing: border-box;
+    }
+
+    .edit-profile-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      box-sizing: border-box;
+    }
+
+    .edit-profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .edit-profile-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .edit-avatar-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .edit-avatar-preview {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #dbeafe;
+      background: #f1f5f9;
+    }
+
+    .edit-avatar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-change-photo {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-remove-photo {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .edit-form-group {
+      margin-bottom: 14px;
+    }
+
+    .edit-form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .edit-form-group input,
+    .edit-form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .edit-form-group input:focus,
+    .edit-form-group select:focus {
+      border-color: #2874f0;
+      box-shadow: 0 0 0 3px rgba(40, 116, 240, 0.14);
+    }
+
+    .edit-form-group input:disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .edit-input-error {
+      border: 2px solid #ef4444 !important;
+      background: #fef2f2 !important;
+    }
+
+    .edit-modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-cancel-profile {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save-profile {
+      flex: 1.4;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #2874f0;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save-profile:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .profile-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100000;
+    }
+
+    .profile-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 
@@ -234,7 +449,8 @@
     <div>
       <div class="name" id="userPhoneDisplay" data-i18n="guest_user">Guest User</div>
       <div class="email" id="loginStatus" data-i18n="not_logged_in">Not Logged In</div>
-      <div class="edit">✏ <span data-i18n="edit_profile">Edit Profile</span></div>
+      <div class="user-meta-line" id="userMetaLine" style="display: none;"></div>
+      <button type="button" class="edit-profile-btn" onclick="window.openEditProfileModal()">✏ <span data-i18n="edit_profile">Edit Profile</span></button>
     </div>
   </div>
 
@@ -375,123 +591,71 @@
     });
   </script>
 
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editProfileModal" class="edit-profile-overlay" onclick="if (event.target === this) window.closeEditProfileModal()">
+    <div class="edit-profile-card" role="dialog" aria-modal="true" aria-labelledby="editProfileHeading">
+      <div class="edit-profile-header">
+        <button type="button" class="app-back-btn" onclick="window.closeEditProfileModal()"><span class="app-back-icon">←</span> <span data-i18n="back">Back</span></button>
+        <h3 class="edit-profile-title" id="editProfileHeading" data-i18n="edit_profile">Edit Profile</h3>
+      </div>
+
+      <form id="editProfileForm" onsubmit="window.saveProfileChanges(event)">
+        <!-- 1. Profile Picture -->
+        <div class="edit-avatar-row">
+          <img id="editProfilePreview" class="edit-avatar-preview" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%23dbeafe%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%232874f0%22%2F%3E%3Cpath%20d%3D%22M16%2068c4-14%2016-20%2024-20s20%206%2024%2020%22%20fill%3D%22%232874f0%22%2F%3E%3C%2Fsvg%3E" alt="Profile Preview" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=window.DEFAULT_PROFILE_AVATAR;">
+          <input type="file" id="editPhotoInput" accept="image/*" style="display: none;" onchange="window.onEditProfilePhotoSelected(this)">
+          <div class="edit-avatar-actions">
+            <label for="editPhotoInput" class="btn-change-photo">📷 Change Photo</label>
+            <button type="button" id="removeProfilePhotoBtn" class="btn-remove-photo" onclick="window.removeEditProfilePhoto()" style="display: none;">Remove</button>
+          </div>
+        </div>
+
+        <!-- 2. Full Name -->
+        <div class="edit-form-group">
+          <label for="editFullName">Full Name <span style="color: #ef4444;">*</span></label>
+          <input type="text" id="editFullName" placeholder="Enter your full name" required oninput="this.classList.remove('edit-input-error')">
+        </div>
+
+        <!-- 3. Occupation -->
+        <div class="edit-form-group">
+          <label for="editOccupation">Occupation</label>
+          <select id="editOccupation" onchange="window.onEditOccupationChange(this.value)">
+            <option value="">-- Select Occupation --</option>
+            <option value="Student">Student</option>
+            <option value="Working Professional">Working Professional</option>
+            <option value="Business / Owner">Business / Owner</option>
+            <option value="Freelancer">Freelancer</option>
+            <option value="Other">Other</option>
+          </select>
+          <div id="editOccupationOtherWrap" style="display: none; margin-top: 8px;">
+            <input type="text" id="editOccupationOther" placeholder="Enter your occupation">
+          </div>
+        </div>
+
+        <!-- 4. Phone Number -->
+        <div class="edit-form-group">
+          <label for="editPhone">Phone Number</label>
+          <input type="tel" id="editPhone" placeholder="e.g., 9876543210">
+        </div>
+
+        <!-- 5. Email (Read-only) -->
+        <div class="edit-form-group">
+          <label for="editEmail">Email</label>
+          <input type="email" id="editEmail" disabled>
+        </div>
+
+        <div class="edit-modal-actions">
+          <button type="button" class="btn-cancel-profile" onclick="window.closeEditProfileModal()">Cancel</button>
+          <button type="submit" class="btn-save-profile" id="saveProfileBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="profileToast" class="profile-toast" role="status" aria-live="polite"></div>
+
   <!-- FIREBASE OPERATIONS INTEGRATION -->
-  <script type="module">
-    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCxP405IU4nljGIF9LzA4WeVLVk2kb8OEU",
-      authDomain: "mypghub-68a0f.firebaseapp.com",
-      projectId: "mypghub-68a0f",
-      storageBucket: "mypghub-68a0f.firebasestorage.app",
-      messagingSenderId: "128487472086",
-      appId: "1:128487472086:web:6e4daabb527b0f2abb4277",
-      measurementId: "G-EV19LWYTZ3"
-    };
-
-    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let isLoggingOut = false;
-
-    async function initAccountAuth() {
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-      } catch (persistErr) {
-        console.warn("Persistence warning:", persistErr);
-      }
-
-      onAuthStateChanged(auth, async (user) => {
-        if (isLoggingOut) return;
-
-        const userPhoneDisplay = document.getElementById("userPhoneDisplay");
-        const loginStatus = document.getElementById("loginStatus");
-        const logoutBtn = document.getElementById("logoutBtn");
-        const userPhoto = document.getElementById("userPhoto");
-        const ownerPanelContent = document.getElementById("ownerPanelContent");
-
-        if (user) {
-          // Remove guest data-i18n keys before setting real user details so translations never overwrite profile info
-          if (userPhoneDisplay) {
-            userPhoneDisplay.removeAttribute("data-i18n");
-            userPhoneDisplay.innerText = user.displayName || user.phoneNumber || user.email || "Verified User";
-          }
-          if (loginStatus) {
-            loginStatus.removeAttribute("data-i18n");
-            loginStatus.innerText = user.email || user.phoneNumber || "Verified Mobile User";
-          }
-          if (userPhoto) {
-            userPhoto.src = user.photoURL || window.DEFAULT_PROFILE_AVATAR;
-          }
-          if (logoutBtn) logoutBtn.style.display = "block";
-
-          // 🔥 Firestore Check for dynamic rendering flow
-          if (ownerPanelContent) {
-            try {
-              const ownerDocRef = doc(db, "owners", user.uid);
-              const ownerDocSnap = await getDoc(ownerDocRef);
-
-              if (ownerDocSnap.exists() && ownerDocSnap.data().isOwner === true) {
-                ownerPanelContent.innerHTML = `
-                  <div class="item" onclick="window.location.href='my-bookings.html'" style="display: flex; align-items: center; gap: 10px;">
-                    📁 <strong data-i18n="owner_book_rooms">1. Book Rooms (My Booking)</strong>
-                  </div>
-                  <div class="item" onclick="window.location.href='buildings-list.html'" style="display: flex; align-items: center; gap: 10px;">
-                    🏢 <strong data-i18n="owner_manage_rooms">2. Manage Rooms (Your Buildings)</strong>
-                  </div>
-                  <div class="item" onclick="window.location.href='add-room.html'" style="color: #2874f0; font-weight: bold; display: flex; align-items: center; gap: 10px;">
-                    ➕ <span data-i18n="owner_register_next">Register new Property & Add Your next building</span>
-                  </div>
-                `;
-              } else {
-                ownerPanelContent.innerHTML = `
-                  <div class="item" onclick="window.location.href='add-room.html'" style="color: #2874f0; font-weight: bold; display: flex; align-items: center; gap: 10px;">
-                    ➕ <span data-i18n="owner_add_another">Add another building</span>
-                  </div>
-                `;
-              }
-              if (typeof window.applyAppTranslations === "function") {
-                window.applyAppTranslations();
-              }
-            } catch (err) {
-              console.error("Error reading cloud data:", err);
-              ownerPanelContent.innerHTML = `<p style="color:red; font-size:14px;">Error reading cloud sync status.</p>`;
-            }
-          }
-        } else {
-          if (userPhoneDisplay) userPhoneDisplay.setAttribute("data-i18n", "guest_user");
-          if (loginStatus) loginStatus.setAttribute("data-i18n", "not_logged_in");
-          if (userPhoto) userPhoto.src = window.DEFAULT_PROFILE_AVATAR;
-          if (logoutBtn) logoutBtn.style.display = "none";
-          if (typeof window.applyAppTranslations === "function") {
-            window.applyAppTranslations();
-          }
-          alert("Access Denied! Please login first.");
-          window.location.href = "index.html";
-        }
-      });
-    }
-
-    initAccountAuth();
-
-    window.handleLogout = () => {
-      isLoggingOut = true; 
-      localStorage.removeItem("isOwner");
-      signOut(auth)
-        .then(() => {
-          alert("Logged out successfully!");
-          window.location.href = "index.html";
-        })
-        .catch((error) => {
-          isLoggingOut = false;
-          console.error("Logout Error:", error);
-          alert("Error while logging out: " + error.message);
-        });
-    };
-  </script>
+  <script type="module" src="account-firebase.js"></script>
 </body>
 
 </html>

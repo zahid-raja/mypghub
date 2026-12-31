@@ -253,6 +253,31 @@ async function fetchPropertiesFromDatabase() {
   } else if (typeof window.renderRoomsOnDOM === "function") {
     window.renderRoomsOnDOM(items);
   }
+
+  if (hasMore) {
+    discoverAllCategoriesInBackground();
+  }
+}
+
+async function discoverAllCategoriesInBackground() {
+  try {
+    const discoveredDocs = [];
+    for (const colName of propertiesPaginationState.sources) {
+      try {
+        const snap = await getDocs(collection(db, colName));
+        snap.forEach((docSnap) => {
+          discoveredDocs.push({ id: docSnap.id, ...docSnap.data() });
+        });
+      } catch (colErr) {
+        if (colName !== "buildings") throw colErr;
+      }
+    }
+    if (discoveredDocs.length > 0 && typeof window.syncDynamicCategoryChips === "function") {
+      window.syncDynamicCategoryChips(discoveredDocs);
+    }
+  } catch (err) {
+    console.warn("Background category discovery skipped:", err.message);
+  }
 }
 
 // Page initialize hote hi automatic data pipeline call karo

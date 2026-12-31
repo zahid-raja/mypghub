@@ -674,33 +674,175 @@ window.filterCategory = function (buttonElem) {
   executeGlobalFilter();
 };
 
+function getCategoryMatchKey(name) {
+  if (!name) return "";
+  const normalized = normalizeStandardCategoryName(name);
+  return String(normalized)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .trim();
+}
+
+function isGenericSystemCategory(rawName) {
+  const key = String(rawName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return !key || key === "flat" || key === "room" || key === "flatroom" || key === "unit" || key === "property" || key === "standard";
+}
+
+function extractBuildingCategories(room) {
+  if (!room || typeof room !== "object") return [];
+  const foundMap = new Map();
+
+  const addCat = (raw) => {
+    if (raw === undefined || raw === null) return;
+    if (typeof raw === "object") {
+      if (Array.isArray(raw)) {
+        raw.forEach(addCat);
+        return;
+      }
+      const total = raw.total ?? raw.totalCount ?? raw.units;
+      if (total !== undefined && Number(total) <= 0) return;
+      addCat(raw.name || raw.category || raw.type || raw.roomType || raw.title || raw.label);
+      return;
+    }
+    const str = String(raw).trim();
+    if (!str || isGenericSystemCategory(str)) return;
+    const normalized = normalizeStandardCategoryName(str);
+    if (!normalized || isGenericSystemCategory(normalized)) return;
+    const key = getCategoryMatchKey(normalized);
+    if (key && !foundMap.has(key)) {
+      foundMap.set(key, normalized);
+    }
+  };
+
+  if (room.pgType) addCat(formatPgTypeLabel(room.pgType));
+  if (room.category) addCat(room.category);
+  if (room.customCategory) addCat(room.customCategory);
+  if (room.categories) addCat(room.categories);
+  if (room.customCategories) addCat(room.customCategories);
+  if (room.types) addCat(room.types);
+  if (room.propertyTypes) addCat(room.propertyTypes);
+  if (room.roomTypes) addCat(room.roomTypes);
+  if (room.configuredRoomTypes) addCat(room.configuredRoomTypes);
+  if (room.units) addCat(room.units);
+
+  if (room.roomType && !/^(flat|room|flat\s*&\s*room)$/i.test(String(room.roomType).trim())) {
+    addCat(room.roomType);
+  }
+
+  const inv = room.inventory;
+  if (inv && typeof inv === "object") {
+    if (inv.flats && typeof inv.flats === "object") {
+      Object.keys(inv.flats).forEach((k) => {
+        const entry = inv.flats[k];
+        if (!entry || Number(entry.total ?? entry.totalCount ?? 0) <= 0) return;
+        const fallbackName = k === "bhk1" ? "1BHK Flat" : k === "bhk2" ? "2BHK Flat" : k === "bhk3" ? "3BHK Flat" : k;
+        addCat(entry.name || fallbackName);
+      });
+    }
+    if (inv.rooms && typeof inv.rooms === "object") {
+      Object.keys(inv.rooms).forEach((k) => {
+        const entry = inv.rooms[k];
+        if (!entry || Number(entry.total ?? entry.totalCount ?? 0) <= 0) return;
+        const fallbackName = k === "single" ? "Single Bed" : k === "double" ? "Double Bed" : k === "triple" ? "Triple Bed" : k;
+        addCat(entry.name || fallbackName);
+      });
+    }
+  }
+
+  return Array.from(foundMap.values());
+}
+
+const DEFAULT_FILTER_CATEGORY_KEYS = new Set();
+
+window.syncDynamicCategoryChips = function (extraDocs = []) {
+  const bar = document.getElementById("categoryFilterBar") || document.querySelector(".categories");
+  if (!bar) return;
+
+  if (DEFAULT_FILTER_CATEGORY_KEYS.size === 0) {
+    bar.querySelectorAll(".cat-btn:not(.dynamic-cat-chip)").forEach((btn) => {
+      const cat = btn.getAttribute("data-category");
+      const key = getCategoryMatchKey(cat);
+      if (key) DEFAULT_FILTER_CATEGORY_KEYS.add(key);
+    });
+  }
+
+  const dynamicMap = new Map();
+  const seenSources = [...Object.values(window.allFetchedRooms || {})];
+  if (Array.isArray(extraDocs)) {
+    extraDocs.forEach((doc) => {
+      if (doc && typeof doc === "object") seenSources.push(doc);
+    });
+  }
+
+  seenSources.forEach((building) => {
+    const cats = extractBuildingCategories(building);
+    cats.forEach((catName) => {
+      const key = getCategoryMatchKey(catName);
+      if (!key || DEFAULT_FILTER_CATEGORY_KEYS.has(key)) return;
+      if (!dynamicMap.has(key)) {
+        dynamicMap.set(key, catName);
+      }
+    });
+  });
+
+  bar.querySelectorAll(".cat-btn.dynamic-cat-chip").forEach((el) => el.remove());
+
+  const sortedDynamic = Array.from(dynamicMap.values()).sort((a, b) => {
+    const aBhk = a.match(/^(\d+)\s*BHK/i);
+    const bBhk = b.match(/^(\d+)\s*BHK/i);
+    if (aBhk && bBhk) return Number(aBhk[1]) - Number(bBhk[1]);
+    if (aBhk) return -1;
+    if (bBhk) return 1;
+    return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+  });
+
+  const activeKey = window.activeSelectedCategory ? getCategoryMatchKey(window.activeSelectedCategory) : "";
+  const fragment = document.createDocumentFragment();
+
+  sortedDynamic.forEach((catLabel) => {
+    const chip = document.createElement("div");
+    chip.className = "cat-btn dynamic-cat-chip";
+    if (activeKey && getCategoryMatchKey(catLabel) === activeKey) {
+      chip.classList.add("active");
+    }
+    chip.setAttribute("data-category", catLabel);
+    chip.textContent = catLabel;
+    chip.onclick = function () {
+      window.filterCategory(this);
+    };
+    fragment.appendChild(chip);
+  });
+
+  bar.appendChild(fragment);
+};
+
 function applyCategoryFilter(roomsList, selectedCat) {
   if (!selectedCat) return roomsList;
   const target = selectedCat.toLowerCase().trim();
+  const targetKey = getCategoryMatchKey(selectedCat);
 
   return roomsList.filter(room => {
     const pgType = (room.pgType || "").toLowerCase();
     const houseName = (room.houseName || "").toLowerCase();
     const inventory = room.inventory || {};
     const roomType = (room.roomType || "").toLowerCase();
-    const combinedText = `${pgType} ${houseName} ${roomType}`;
-    const configsText = Array.isArray(room.configuredRoomTypes)
-      ? room.configuredRoomTypes.map(c => `${c.type || ""} ${c.roomType || ""} ${c.name || ""}`).join(" ").toLowerCase()
-      : "";
 
     if (target.includes("boys") && pgType.includes("boy")) return true;
     if (target.includes("girls") && pgType.includes("girl")) return true;
     if (target.includes("living") && (pgType.includes("living") || pgType.includes("coliving"))) return true;
 
-    if (target.includes("single") && ((inventory.rooms?.single && Number(inventory.rooms.single.total || 0) > 0) || combinedText.includes("single") || configsText.includes("single"))) return true;
-    if (target.includes("double") && ((inventory.rooms?.double && Number(inventory.rooms.double.total || 0) > 0) || combinedText.includes("double") || configsText.includes("double"))) return true;
-    if (target.includes("triple") && ((inventory.rooms?.triple && Number(inventory.rooms.triple.total || 0) > 0) || combinedText.includes("triple") || configsText.includes("triple"))) return true;
+    const extractedKeys = extractBuildingCategories(room).map(getCategoryMatchKey);
+    if (targetKey && extractedKeys.includes(targetKey)) return true;
 
-    if (/1\s*bhk/.test(target) && ((inventory.flats?.bhk1 && Number(inventory.flats.bhk1.total || 0) > 0) || /1\s*bhk/i.test(combinedText) || /1\s*bhk/i.test(configsText))) return true;
-    if (/2\s*bhk/.test(target) && ((inventory.flats?.bhk2 && Number(inventory.flats.bhk2.total || 0) > 0) || /2\s*bhk/i.test(combinedText) || /2\s*bhk/i.test(configsText))) return true;
-    if (/3\s*bhk/.test(target) && ((inventory.flats?.bhk3 && Number(inventory.flats.bhk3.total || 0) > 0) || /3\s*bhk/i.test(combinedText) || /3\s*bhk/i.test(configsText))) return true;
+    if (target.includes("single") && inventory.rooms?.single && Number(inventory.rooms.single.total || 0) > 0) return true;
+    if (target.includes("double") && inventory.rooms?.double && Number(inventory.rooms.double.total || 0) > 0) return true;
+    if (target.includes("triple") && inventory.rooms?.triple && Number(inventory.rooms.triple.total || 0) > 0) return true;
 
-    return pgType.includes(target) || houseName.includes(target) || roomType.includes(target);
+    if (/^1\s*bhk/.test(target) && inventory.flats?.bhk1 && Number(inventory.flats.bhk1.total || 0) > 0) return true;
+    if (/^2\s*bhk/.test(target) && inventory.flats?.bhk2 && Number(inventory.flats.bhk2.total || 0) > 0) return true;
+    if (/^3\s*bhk/.test(target) && inventory.flats?.bhk3 && Number(inventory.flats.bhk3.total || 0) > 0) return true;
+
+    return pgType.includes(target) || roomType.includes(target) || houseName.includes(target);
   });
 }
 
@@ -1071,13 +1213,22 @@ window.resetFavoritesView = function () {
 // ==========================================
 function normalizeStandardCategoryName(rawCategory) {
   if (!rawCategory) return "Unit";
-  const s = String(rawCategory).trim();
-  const bhkMatch = s.match(/([1-9]\d*)\s*B\s*H\s*K(?:\s*FLAT)?/i);
+  const s = String(rawCategory).trim().replace(/\s+/g, " ");
+  const bhkMatch = s.match(/^([1-9]\d*)\s*B\s*H\s*K(?:\s*FLAT)?$/i);
   if (bhkMatch) return `${bhkMatch[1]}BHK Flat`;
-  if (/single\s*(?:room|bed)?/i.test(s) || /^singleroom$/i.test(s)) return "Single Bed";
-  if (/double\s*(?:room|bed)?/i.test(s) || /^doubleroom$/i.test(s)) return "Double Bed";
-  if (/triple\s*(?:room|bed)?/i.test(s) || /^tripleroom$/i.test(s)) return "Triple Bed";
-  return s;
+  const rkMatch = s.match(/^([1-9]\d*)\s*R\s*K(?:\s*FLAT)?$/i);
+  if (rkMatch) return `${rkMatch[1]}RK Flat`;
+  if (/^single(?:\s*(?:room|bed))?$/i.test(s) || /^singleroom$/i.test(s)) return "Single Bed";
+  if (/^double(?:\s*(?:room|bed))?$/i.test(s) || /^doubleroom$/i.test(s)) return "Double Bed";
+  if (/^triple(?:\s*(?:room|bed))?$/i.test(s) || /^tripleroom$/i.test(s)) return "Triple Bed";
+  if (/boys\s*pg/i.test(s)) return "Boys PG";
+  if (/girls\s*pg/i.test(s)) return "Girls PG";
+  if (/living\s*pg|coliving/i.test(s)) return "Living PG";
+  return s.split(" ").map((w) => {
+    if (/^\d+(?:BHK|RK)$/i.test(w)) return w.toUpperCase();
+    if (/^(PG|AC)$/i.test(w)) return w.toUpperCase();
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  }).join(" ");
 }
 
 function formatPgTypeLabel(rawType) {
@@ -1244,13 +1395,7 @@ function extractConfiguredConfigs(building) {
 
 function formatShortRoomType(category) {
   if (!category) return "Unit";
-  const s = String(category).trim();
-  const bhkMatch = s.match(/([1-9]\d*)\s*BHK/i);
-  if (bhkMatch) return `${bhkMatch[1]}BHK Flat`;
-  if (/single/i.test(s)) return "Single Bed";
-  if (/double/i.test(s)) return "Double Bed";
-  if (/triple/i.test(s)) return "Triple Bed";
-  return s.replace(/\bROOM\b/i, 'Bed').trim() || s;
+  return normalizeStandardCategoryName(category);
 }
 
 function doesBookingMatchUnit(booking, unit) {
@@ -1420,7 +1565,17 @@ function hasMoreRoomsToLoad() {
 function buildRoomCardElement(item) {
   let price = item.roomPrice || "N/A";
   if (!item.roomPrice && item.inventory) {
-    price = item.inventory.rooms?.single?.rent || item.inventory.rooms?.double?.rent || item.inventory.rooms?.triple?.rent || item.inventory.flats?.bhk1?.rent || item.inventory.flats?.bhk2?.rent || item.inventory.flats?.bhk3?.rent || "N/A";
+    const firstRoomWithRent = Object.values(item.inventory.rooms || {}).find(r => r && Number(r.total || 0) > 0 && r.rent);
+    const firstFlatWithRent = Object.values(item.inventory.flats || {}).find(f => f && Number(f.total || 0) > 0 && f.rent);
+    price = item.inventory.rooms?.single?.rent
+      || item.inventory.rooms?.double?.rent
+      || item.inventory.rooms?.triple?.rent
+      || firstRoomWithRent?.rent
+      || item.inventory.flats?.bhk1?.rent
+      || item.inventory.flats?.bhk2?.rent
+      || item.inventory.flats?.bhk3?.rent
+      || firstFlatWithRent?.rent
+      || "N/A";
   }
 
   const currentFavIcon = window.favoriteRoomIds.has(item.id) ? "❤️" : "💛";
@@ -1725,6 +1880,10 @@ window.appendRoomsBatchOnDOM = (items, options = {}) => {
   if (items && items.length > 0) {
     appendRoomCardsFragment(gridEl, items);
     window.updateFavBadgeCount();
+  }
+
+  if (typeof window.syncDynamicCategoryChips === "function") {
+    window.syncDynamicCategoryChips();
   }
 
   const more = hasMore || hasMoreRoomsToLoad();
@@ -2072,12 +2231,26 @@ window.loadRoomDetailPage = ((e, targetCategory = null) => {
     if (inv.rooms.single && inv.rooms.single.total > 0) addTab("Single Bed", { single: inv.rooms.single }, "room");
     if (inv.rooms.double && inv.rooms.double.total > 0) addTab("Double Bed", { double: inv.rooms.double }, "room");
     if (inv.rooms.triple && inv.rooms.triple.total > 0) addTab("Triple Bed", { triple: inv.rooms.triple }, "room");
+    Object.keys(inv.rooms).forEach((k) => {
+      if (k === "single" || k === "double" || k === "triple") return;
+      const rObj = inv.rooms[k];
+      if (rObj && Number(rObj.total || 0) > 0) {
+        addTab(normalizeStandardCategoryName(rObj.name || k), rObj, "room");
+      }
+    });
   }
   if (!inv.rooms && t.roomPrice) addTab("ROOM/PG", { rent: t.roomPrice, vacant: 1, total: 1 }, "room");
   if (inv.flats) {
-    if (inv.flats.bhk1) addTab("1BHK Flat", inv.flats.bhk1, "flat");
-    if (inv.flats.bhk2) addTab("2BHK Flat", inv.flats.bhk2, "flat");
-    if (inv.flats.bhk3) addTab("3BHK Flat", inv.flats.bhk3, "flat");
+    if (inv.flats.bhk1 && Number(inv.flats.bhk1.total || 0) > 0) addTab("1BHK Flat", inv.flats.bhk1, "flat");
+    if (inv.flats.bhk2 && Number(inv.flats.bhk2.total || 0) > 0) addTab("2BHK Flat", inv.flats.bhk2, "flat");
+    if (inv.flats.bhk3 && Number(inv.flats.bhk3.total || 0) > 0) addTab("3BHK Flat", inv.flats.bhk3, "flat");
+    Object.keys(inv.flats).forEach((k) => {
+      if (k === "bhk1" || k === "bhk2" || k === "bhk3") return;
+      const fObj = inv.flats[k];
+      if (fObj && Number(fObj.total || 0) > 0) {
+        addTab(normalizeStandardCategoryName(fObj.name || k), fObj, "flat");
+      }
+    });
   }
 
   const activeTab = matchedTargetTab || defaultActiveTab;
